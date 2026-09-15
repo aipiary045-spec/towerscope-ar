@@ -470,10 +470,30 @@ class TowerScopeViewModel(application: Application) : AndroidViewModel(applicati
     fun startDeviceHeadingUpdates() {
         if (headingJob?.isActive == true) return
         headingJob = viewModelScope.launch {
+            var lastPublishElapsedMs = 0L
+            var lastPublishedDegrees: Double? = null
             headingClient.headingUpdates {
                 // Declination belongs at the phone, not a dropped pin miles away.
                 _uiState.value.userLocation ?: _uiState.value.positioningLocation()
             }.collect { heading ->
+                val now = android.os.SystemClock.elapsedRealtime()
+                val current = _uiState.value
+                val delta = lastPublishedDegrees?.let {
+                    kotlin.math.abs(GeoUtils.relativeBearingDegrees(it, heading.degrees))
+                } ?: 360.0
+                val flagsChanged =
+                    heading.sensorAccuracy != current.compassSensorAccuracy ||
+                        heading.tilted != current.compassTilted ||
+                        heading.magneticInterference != current.compassMagneticInterference ||
+                        heading.headingSource != current.compassHeadingSource
+                if (!flagsChanged &&
+                    delta < HEADING_UI_MIN_DELTA_DEGREES &&
+                    now - lastPublishElapsedMs < HEADING_UI_MIN_INTERVAL_MS
+                ) {
+                    return@collect
+                }
+                lastPublishElapsedMs = now
+                lastPublishedDegrees = heading.degrees
                 _uiState.update {
                     it.copy(
                         deviceHeadingDegrees = heading.degrees,
@@ -1161,6 +1181,8 @@ class TowerScopeViewModel(application: Application) : AndroidViewModel(applicati
         private const val KEY_COORD_FORMAT = "coordinate_format"
         private const val MAX_LOS_RANGE_TOWERS = 40
         private const val LOS_RANGE_CONCURRENCY = 2
+        private const val HEADING_UI_MIN_INTERVAL_MS = 50L
+        private const val HEADING_UI_MIN_DELTA_DEGREES = 0.25
 
         /**
          * Best Fresnel margin first; Fresnel-clear above geometric-only / blocked; failures last.

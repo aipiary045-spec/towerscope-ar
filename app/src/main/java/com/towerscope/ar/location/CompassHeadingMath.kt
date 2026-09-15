@@ -67,11 +67,15 @@ object CompassHeadingMath {
     }
 
     /**
-     * True when neither aim axis is usable (flat on a table) or both lack horizontal projection.
+     * True when the phone is essentially flat on a table, or neither aim axis
+     * has a usable horizontal projection. A normal reading pose (~30–60° from
+     * vertical) must not count as tilted — that was lighting a warning banner
+     * and making the compass chrome grow until the disc froze.
      */
     fun isAimTilted(rotationMatrix: FloatArray): Boolean {
         require(rotationMatrix.size >= 9) { "rotation matrix must have 9 elements" }
-        if (kotlin.math.abs(rotationMatrix[8]) > 0.75f) {
+        // ~22° from flat. 0.75 flagged comfortable reading holds (~50° from vertical).
+        if (kotlin.math.abs(rotationMatrix[8]) > 0.93f) {
             return true
         }
         val topHoriz = horizontalMagnitude(rotationMatrix, ReferenceAxis.TOP_EDGE)

@@ -31,7 +31,6 @@ import com.towerscope.ar.ui.SettingsBottomSheet
 import com.towerscope.ar.ui.TowerDetailsBottomSheet
 import com.towerscope.ar.util.GeoUtils
 import com.towerscope.ar.util.LinkEstimate
-import com.towerscope.ar.location.HeadingSourceArbiter
 import com.towerscope.ar.viewmodel.CompassQualityIssue
 import com.towerscope.ar.viewmodel.LocationMode
 import com.towerscope.ar.viewmodel.TowerScopeViewModel
@@ -332,12 +331,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             ""
         }
-        val sourceTag = if (state.compassHeadingSource == HeadingSourceArbiter.Source.MAGNETOMETER) {
-            " · MAG"
-        } else {
-            ""
-        }
-        compassChip.text = "$compassLabel$offsetTag$sourceTag"
+        compassChip.text = "$compassLabel$offsetTag"
         val compassColor = ContextCompat.getColor(this, compassColorRes)
         compassChip.setTextColor(compassColor)
         compassChip.background = HudThemeApplier.statusChipBackground(compassChip, compassColor)
@@ -369,23 +363,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderCompass(state: TowerUiState) {
         val heading = state.effectiveHeadingDegrees()
-        val offset = state.headingCalibrationOffsetDegrees
-        val offsetTag = if (offset != null) {
-            String.format(java.util.Locale.US, "  ·  %+d°", offset.toInt())
-        } else {
-            ""
-        }
-        val declination = state.compassDeclinationDegrees
-        val northTag = if (declination != null) {
-            String.format(java.util.Locale.US, "  ·  TRUE %+0.1f°", declination)
-        } else {
-            "  ·  MAG"
-        }
         headingLabel.text = if (heading != null) {
             val reciprocal = GeoUtils.reciprocalBearingDegrees(heading)
-            "HDG  ${GeoUtils.formatAzimuthPadded(heading)}  ·  REC  ${GeoUtils.formatAzimuthPadded(reciprocal)}$offsetTag$northTag"
+            "HDG  ${GeoUtils.formatAzimuthPadded(heading)}  ·  REC  ${GeoUtils.formatAzimuthPadded(reciprocal)}"
         } else {
-            "HDG  —  ·  REC  —$offsetTag"
+            "HDG  —  ·  REC  —"
         }
 
         val focus = state.focusTower()

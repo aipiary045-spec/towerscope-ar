@@ -154,15 +154,18 @@ class CompassRadarView @JvmOverloads constructor(
 
     private var towerBitmapTeal: Bitmap? = null
     private var towerBitmapYellow: Bitmap? = null
+    private var lastIconAccent: Int = accentColor
+    private var lastIconSecondary: Int = secondaryColor
     private var frameLoopActive = false
 
-    private val choreographer = Choreographer.getInstance()
+    private val choreographer by lazy { Choreographer.getInstance() }
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
             if (!frameLoopActive || !isAttachedToWindow) return
+            val before = displayedHeadingDegrees
             stepHeadingTowardTarget()
-            invalidate()
-            choreographer.postFrameCallback(this)
+            if (displayedHeadingDegrees != before) invalidate()
+            if (frameLoopActive) choreographer.postFrameCallback(this)
         }
     }
 
@@ -205,11 +208,15 @@ class CompassRadarView @JvmOverloads constructor(
         focusTitle = parts.firstOrNull().orEmpty().ifBlank { "No tower in range" }
         focusDetail = if (parts.size > 1) parts.drop(1).joinToString("  ·  ") else ""
 
-        ContextCompat.getDrawable(context, R.drawable.ic_tower_lattice)?.let { d ->
-            val w = (14 * density).toInt().coerceAtLeast(12)
-            val h = (18 * density).toInt().coerceAtLeast(16)
-            towerBitmapTeal = tintedBitmap(d, secondaryColor, w, h)
-            towerBitmapYellow = tintedBitmap(d, accentColor, w, h)
+        if (accentColor != lastIconAccent || secondaryColor != lastIconSecondary) {
+            lastIconAccent = accentColor
+            lastIconSecondary = secondaryColor
+            ContextCompat.getDrawable(context, R.drawable.ic_tower_lattice)?.let { d ->
+                val w = (14 * density).toInt().coerceAtLeast(12)
+                val h = (18 * density).toInt().coerceAtLeast(16)
+                towerBitmapTeal = tintedBitmap(d, secondaryColor, w, h)
+                towerBitmapYellow = tintedBitmap(d, accentColor, w, h)
+            }
         }
 
         targetHeadingDegrees = headingDegrees
@@ -250,6 +257,13 @@ class CompassRadarView @JvmOverloads constructor(
             target = target,
             rotationRateDps = rotationRateDps
         )
+        val remaining = kotlin.math.abs(GeoUtils.relativeBearingDegrees(displayedHeadingDegrees!!, target))
+        if (remaining < CompassHeadingSmoother.HEADING_DEADBAND_DPS &&
+            rotationRateDps < CompassHeadingSmoother.STILL_ROTATION_DPS
+        ) {
+            displayedHeadingDegrees = target
+            stopFrameLoop()
+        }
     }
 
     override fun onDraw(canvas: Canvas) {

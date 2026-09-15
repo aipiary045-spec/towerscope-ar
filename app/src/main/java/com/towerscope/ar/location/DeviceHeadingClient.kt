@@ -76,6 +76,10 @@ class DeviceHeadingClient(context: Context) {
             var previousSampleNanos: Long? = null
             var magneticInterference = false
             var magneticFieldMicroTesla: Double? = null
+            var cachedDeclination: Double? = null
+            var declinationLat = 0.0
+            var declinationLon = 0.0
+            var declinationCachedAtMs = 0L
             val magneticMonitor = MagneticFieldMonitor()
             val arbiter = HeadingSourceArbiter()
 
@@ -121,14 +125,34 @@ class DeviceHeadingClient(context: Context) {
                 var declinationDegrees: Double? = null
                 val location = locationProvider()
                 if (location != null) {
-                    val field = GeomagneticField(
-                        location.latitude.toFloat(),
-                        location.longitude.toFloat(),
-                        (location.altitudeMeters ?: 0.0).toFloat(),
-                        System.currentTimeMillis()
-                    )
-                    declinationDegrees = field.declination.toDouble()
-                    degrees = GeoUtils.normalizeBearing(degrees + field.declination)
+                    val nowMs = System.currentTimeMillis()
+                    val movedMeters = if (cachedDeclination == null) {
+                        Double.POSITIVE_INFINITY
+                    } else {
+                        GeoUtils.haversineMeters(
+                            declinationLat,
+                            declinationLon,
+                            location.latitude,
+                            location.longitude
+                        )
+                    }
+                    if (cachedDeclination == null ||
+                        movedMeters > 2_000.0 ||
+                        nowMs - declinationCachedAtMs > 30_000L
+                    ) {
+                        val field = GeomagneticField(
+                            location.latitude.toFloat(),
+                            location.longitude.toFloat(),
+                            (location.altitudeMeters ?: 0.0).toFloat(),
+                            nowMs
+                        )
+                        cachedDeclination = field.declination.toDouble()
+                        declinationLat = location.latitude
+                        declinationLon = location.longitude
+                        declinationCachedAtMs = nowMs
+                    }
+                    declinationDegrees = cachedDeclination
+                    degrees = GeoUtils.normalizeBearing(degrees + cachedDeclination!!)
                 }
 
                 if (latestAccuracy == SensorManager.SENSOR_STATUS_UNRELIABLE) {
@@ -187,7 +211,11 @@ class DeviceHeadingClient(context: Context) {
                         }
                         Sensor.TYPE_ROTATION_VECTOR,
                         Sensor.TYPE_GAME_ROTATION_VECTOR -> {
-                            SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
+                            try {
+                                SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
+                            } catch (_: IllegalArgumentException) {
+                                return
+                            }
                             hasRotation = true
                             emitHeading(event.timestamp)
                         }
@@ -205,13 +233,13 @@ class DeviceHeadingClient(context: Context) {
             }
 
             rotation?.let {
-                sensorManager.registerListener(listener, it, SensorManager.SENSOR_DELAY_GAME)
+                sensorManager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI)
             }
             accelerometer?.let {
-                sensorManager.registerListener(listener, it, SensorManager.SENSOR_DELAY_GAME)
+                sensorManager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI)
             }
             magnetometer?.let {
-                sensorManager.registerListener(listener, it, SensorManager.SENSOR_DELAY_GAME)
+                sensorManager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI)
             }
             awaitClose { sensorManager.unregisterListener(listener) }
         }

@@ -95,11 +95,13 @@
                 android:id="@+id/headingLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="@font/data_mono"
-                android:letterSpacing="0.04"
+                android:letterSpacing="0.02"
+                android:maxLines="1"
                 android:text="HEADING  —"
                 android:textColor="@color/accent_yellow"
-                android:textSize="28sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView

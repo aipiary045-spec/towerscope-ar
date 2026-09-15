@@ -72,6 +72,20 @@ class CompassHeadingMathTest {
     }
 
     @Test
+    fun isAimTilted_acceptsReadingPose() {
+        // Comfortable reading hold: ~50° from vertical, screen toward user, facing north.
+        val pitch = Math.toRadians(50.0)
+        val s = kotlin.math.sin(pitch)
+        val c = kotlin.math.cos(pitch)
+        val reading = rotationMatrix(
+            deviceXWorld = Triple(1.0, 0.0, 0.0),
+            deviceYWorld = Triple(0.0, s, c),
+            deviceZWorld = Triple(0.0, -c, s)
+        )
+        assertFalse(CompassHeadingMath.isAimTilted(reading))
+    }
+
+    @Test
     fun isAimTilted_acceptsUprightAim() {
         val upright = rotationMatrix(
             deviceXWorld = Triple(1.0, 0.0, 0.0),
