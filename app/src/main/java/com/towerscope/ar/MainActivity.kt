@@ -31,6 +31,9 @@ import com.towerscope.ar.ui.SettingsBottomSheet
 import com.towerscope.ar.ui.TowerDetailsBottomSheet
 import com.towerscope.ar.util.GeoUtils
 import com.towerscope.ar.util.LinkEstimate
+import com.towerscope.ar.location.HeadingSourceArbiter
+import com.towerscope.ar.viewmodel.CompassQualityIssue
+import com.towerscope.ar.viewmodel.LocationMode
 import com.towerscope.ar.viewmodel.TowerScopeViewModel
 import com.towerscope.ar.viewmodel.TowerUiState
 import kotlinx.coroutines.launch
@@ -213,6 +216,7 @@ class MainActivity : AppCompatActivity() {
             markers = markers,
             focusTowerId = state.focusTower()?.id,
             focusLine = focusLine,
+            rotationRateDps = state.compassRotationRateDps,
             accentColor = colors.accent,
             secondaryColor = colors.secondary,
             textColor = colors.text,
@@ -311,6 +315,10 @@ class MainActivity : AppCompatActivity() {
 
         val (compassLabel, compassColorRes) = when {
             state.deviceHeadingDegrees == null -> "Compass · —" to R.color.chip_off
+            state.compassQualityIssue == CompassQualityIssue.METAL ->
+                "Compass · Metal" to R.color.chip_poor
+            state.compassQualityIssue == CompassQualityIssue.TILT ->
+                "Compass · Tilt" to R.color.chip_fair
             state.needsCompassCalibration -> "Compass · Calibrate" to R.color.chip_poor
             state.compassSensorAccuracy >= SensorManager.SENSOR_STATUS_ACCURACY_HIGH ->
                 "Compass · Good" to R.color.chip_good
@@ -324,19 +332,31 @@ class MainActivity : AppCompatActivity() {
         } else {
             ""
         }
-        compassChip.text = "$compassLabel$offsetTag"
+        val sourceTag = if (state.compassHeadingSource == HeadingSourceArbiter.Source.MAGNETOMETER) {
+            " · MAG"
+        } else {
+            ""
+        }
+        compassChip.text = "$compassLabel$offsetTag$sourceTag"
         val compassColor = ContextCompat.getColor(this, compassColorRes)
         compassChip.setTextColor(compassColor)
         compassChip.background = HudThemeApplier.statusChipBackground(compassChip, compassColor)
 
         val showWarning = state.towers.isNotEmpty() && (
-            state.needsCompassCalibration ||
+            (state.locationMode == LocationMode.CUSTOM && state.hasInstallSite) ||
+                state.compassQualityIssue != CompassQualityIssue.NONE ||
                 state.userLocation == null ||
                 (accuracy != null && accuracy > 25f)
             )
         trackingWarning.isVisible = showWarning
         if (trackingWarning.isVisible) {
             trackingWarning.text = when {
+                state.locationMode == LocationMode.CUSTOM && state.hasInstallSite ->
+                    getString(R.string.compass_warning_custom_location)
+                state.compassQualityIssue == CompassQualityIssue.METAL ->
+                    getString(R.string.compass_warning_metal)
+                state.compassQualityIssue == CompassQualityIssue.TILT ->
+                    getString(R.string.compass_warning_tilt)
                 state.needsCompassCalibration ->
                     "Compass needs calibration — tap Improve compass"
                 state.userLocation == null ->
@@ -355,9 +375,15 @@ class MainActivity : AppCompatActivity() {
         } else {
             ""
         }
+        val declination = state.compassDeclinationDegrees
+        val northTag = if (declination != null) {
+            String.format(java.util.Locale.US, "  ·  TRUE %+0.1f°", declination)
+        } else {
+            "  ·  MAG"
+        }
         headingLabel.text = if (heading != null) {
             val reciprocal = GeoUtils.reciprocalBearingDegrees(heading)
-            "HDG  ${GeoUtils.formatAzimuthPadded(heading)}  ·  REC  ${GeoUtils.formatAzimuthPadded(reciprocal)}$offsetTag"
+            "HDG  ${GeoUtils.formatAzimuthPadded(heading)}  ·  REC  ${GeoUtils.formatAzimuthPadded(reciprocal)}$offsetTag$northTag"
         } else {
             "HDG  —  ·  REC  —$offsetTag"
         }
@@ -455,6 +481,10 @@ class MainActivity : AppCompatActivity() {
         if (!active) return
 
         val (label, colorRes, bgRes) = when {
+            state.compassMagneticInterference ->
+                Triple("STATUS  Metal nearby — step away", R.color.chip_poor, R.drawable.bg_cal_state_needed)
+            state.compassTilted ->
+                Triple("STATUS  Hold phone upright", R.color.accent_yellow, R.drawable.bg_cal_state_needed)
             state.deviceHeadingDegrees == null ->
                 Triple("STATUS  Waiting for sensor…", R.color.accent_yellow, R.drawable.bg_cal_state_needed)
             state.compassSensorAccuracy >= SensorManager.SENSOR_STATUS_ACCURACY_HIGH ->
@@ -529,8 +559,9 @@ class MainActivity : AppCompatActivity() {
             .setMessage(
                 "1. Import network sites from Home (or Settings → Import / manage sites).\n" +
                     "2. Go outdoors for a clear GPS fix.\n" +
-                    "3. Hold the phone upright — the top of the disc is the direction you face.\n" +
-                    "4. Tap Improve compass and move the phone in a figure-8 if aiming feels off.\n" +
+                    "3. Hold the phone upright — the top of the disc is the direction you face. " +
+                    "Pitch the top edge at the tower when sighting.\n" +
+                    "4. Tap Improve compass and move the phone in a figure-8 away from metal if aiming feels off.\n" +
                     "5. Tap a site on the radar for details, or use Check LOS for ranked profiles."
             )
             .setPositiveButton("Got it") { _, _ ->

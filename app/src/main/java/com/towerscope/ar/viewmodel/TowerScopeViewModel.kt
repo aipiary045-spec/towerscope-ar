@@ -88,6 +88,17 @@ data class TowerUiState(
     val coordinateFormat: CoordinateFormat = CoordinateFormat.DECIMAL,
     val deviceHeadingDegrees: Double? = null,
     val compassSensorAccuracy: Int = android.hardware.SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM,
+    val compassPitchDegrees: Double? = null,
+    val compassRollDegrees: Double? = null,
+    val compassTilted: Boolean = false,
+    val compassMagneticInterference: Boolean = false,
+    val compassRotationRateDps: Double = 0.0,
+    val compassHeadingSource: com.towerscope.ar.location.HeadingSourceArbiter.Source =
+        com.towerscope.ar.location.HeadingSourceArbiter.Source.FUSED,
+    /** Geomagnetic declination applied to heading (degrees), null until a GPS fix exists. */
+    val compassDeclinationDegrees: Double? = null,
+    /** Total geomagnetic field strength (µT). Earth normal is ~25–65. */
+    val compassMagneticFieldMicroTesla: Double? = null,
     val hudTheme: HudTheme = HudTheme.LIGHT,
     /** Bottom HUD search/range/controls expanded. */
     val hudExpanded: Boolean = true,
@@ -119,6 +130,14 @@ data class TowerUiState(
 ) {
     val needsCompassCalibration: Boolean
         get() = compassSensorAccuracy <= android.hardware.SensorManager.SENSOR_STATUS_ACCURACY_LOW
+
+    val compassQualityIssue: CompassQualityIssue
+        get() = when {
+            compassMagneticInterference -> CompassQualityIssue.METAL
+            compassTilted -> CompassQualityIssue.TILT
+            needsCompassCalibration -> CompassQualityIssue.LOW_ACCURACY
+            else -> CompassQualityIssue.NONE
+        }
 
     val isHeadingCalibrated: Boolean
         get() = headingCalibrationOffsetDegrees != null
@@ -451,11 +470,22 @@ class TowerScopeViewModel(application: Application) : AndroidViewModel(applicati
     fun startDeviceHeadingUpdates() {
         if (headingJob?.isActive == true) return
         headingJob = viewModelScope.launch {
-            headingClient.headingUpdates { _uiState.value.userLocation }.collect { heading ->
+            headingClient.headingUpdates {
+                // Declination belongs at the phone, not a dropped pin miles away.
+                _uiState.value.userLocation ?: _uiState.value.positioningLocation()
+            }.collect { heading ->
                 _uiState.update {
                     it.copy(
                         deviceHeadingDegrees = heading.degrees,
-                        compassSensorAccuracy = heading.sensorAccuracy
+                        compassSensorAccuracy = heading.sensorAccuracy,
+                        compassPitchDegrees = heading.pitchDegrees,
+                        compassRollDegrees = heading.rollDegrees,
+                        compassTilted = heading.tilted,
+                        compassMagneticInterference = heading.magneticInterference,
+                        compassRotationRateDps = heading.rotationRateDps,
+                        compassHeadingSource = heading.headingSource,
+                        compassDeclinationDegrees = heading.declinationDegrees,
+                        compassMagneticFieldMicroTesla = heading.magneticFieldMicroTesla
                     )
                 }
             }

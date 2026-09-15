@@ -269,23 +269,48 @@ class SettingsBottomSheet : BottomSheetDialogFragment() {
                         "$unitsLabel · $coordLabel"
                     coordFormatButton.text = coordLabel
 
+                    val sourceLabel = when (state.compassHeadingSource) {
+                        com.towerscope.ar.location.HeadingSourceArbiter.Source.MAGNETOMETER -> "mag"
+                        com.towerscope.ar.location.HeadingSourceArbiter.Source.FUSED -> "fused"
+                    }
+                    val fieldLabel = state.compassMagneticFieldMicroTesla?.let { field ->
+                        String.format(java.util.Locale.US, " · %.0f µT", field)
+                    }.orEmpty()
+                    val declinationLabel = state.compassDeclinationDegrees?.let { dec ->
+                        String.format(java.util.Locale.US, " · dec %+.1f°", dec)
+                    }.orEmpty()
                     val sensorLabel = when {
                         state.deviceHeadingDegrees == null -> "SENSOR  —"
+                        state.compassMagneticInterference -> "SENSOR  Metal nearby$fieldLabel"
+                        state.compassTilted -> "SENSOR  Tilt — hold upright"
                         state.compassSensorAccuracy >= SensorManager.SENSOR_STATUS_ACCURACY_HIGH ->
-                            "SENSOR  High"
+                            "SENSOR  High · $sourceLabel$fieldLabel$declinationLabel"
                         state.compassSensorAccuracy >= SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM ->
-                            "SENSOR  OK"
+                            "SENSOR  OK · $sourceLabel$fieldLabel$declinationLabel"
                         state.compassSensorAccuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW ->
-                            "SENSOR  Low — improve"
-                        else -> "SENSOR  Unreliable"
+                            "SENSOR  Low — improve$fieldLabel"
+                        else -> "SENSOR  Unreliable$fieldLabel"
                     }
                     calibrateState.text = sensorLabel
-                    if (state.needsCompassCalibration || state.deviceHeadingDegrees == null) {
+                    val sensorBad = state.needsCompassCalibration ||
+                        state.deviceHeadingDegrees == null ||
+                        state.compassMagneticInterference ||
+                        state.compassTilted
+                    if (sensorBad) {
                         calibrateState.setTextColor(requireContext().getColor(R.color.accent_yellow))
                         calibrateState.setBackgroundResource(R.drawable.bg_cal_state_needed)
                     } else {
                         calibrateState.setTextColor(requireContext().getColor(R.color.status_clear))
                         calibrateState.setBackgroundResource(R.drawable.bg_cal_state_ok)
+                    }
+
+                    view.findViewById<TextView>(R.id.settingsSummaryCompass).text = when {
+                        state.deviceHeadingDegrees == null -> "Waiting · improve · offset"
+                        state.compassMagneticInterference -> "Metal nearby · improve"
+                        state.compassTilted -> "Hold upright · improve"
+                        state.needsCompassCalibration -> "Improve · offset"
+                        state.headingCalibrationOffsetDegrees != null -> "Ready · offset set"
+                        else -> "Ready · true north"
                     }
 
                     val offset = state.headingCalibrationOffsetDegrees

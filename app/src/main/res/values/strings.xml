@@ -12,8 +12,8 @@
     <string name="home_hub_network_sub">Wi‑Fi · channels · speed · ping · path</string>
     <string name="home_hub_network_tools">Wi‑Fi · Channels · Speed · Ping · DNS\nPath Doctor · LAN · Trace · Bandwidth</string>
     <string name="home_hub_install">AIM</string>
-    <string name="home_hub_install_sub">Locate · LOS · sites</string>
-    <string name="home_hub_install_tools">Locate · Line of sight · Sites</string>
+    <string name="home_hub_install_sub">Compass · Locate · LOS · sites</string>
+    <string name="home_hub_install_tools">Compass · Locate · Line of sight · Sites</string>
     <string name="home_rf_channel">CH RF</string>
     <string name="home_aim_channel">CH AIM</string>
     <string name="home_open_rf">OPEN RF BAY</string>
@@ -22,6 +22,11 @@
     <string name="home_no_sites">No network sites loaded</string>
     <string name="home_import_hint">Import a KML or KMZ to get started</string>
     <string name="home_import_sites">Import network sites</string>
+    <string name="home_job_aim">Compass</string>
+    <string name="home_job_aim_sub">True-north radar · dual heading sources</string>
+    <string name="compass_warning_metal">Metal nearby — move away from roof edge, ladder, or mount</string>
+    <string name="compass_warning_tilt">Hold phone upright — top edge points at the target</string>
+    <string name="compass_warning_custom_location">Bearings use your custom pin — switch to My GPS if you are not at that pin</string>
     <string name="home_job_locate">Locate</string>
     <string name="home_job_locate_sub">Pin install · nearby or all sites</string>
     <string name="home_job_los">Line of sight</string>
@@ -45,7 +50,7 @@
     <string name="home_job_diagnose">Path Doctor</string>
     <string name="home_job_diagnose_sub">Link · DNS · TCP · TLS · HTTP</string>
     <string name="home_settings">Settings</string>
-    <string name="home_settings_hint">Sites import, range, theme</string>
+    <string name="home_settings_hint">Sites import, range, theme, compass</string>
     <string name="nav_home">FACE</string>
     <string name="nav_network">RF</string>
     <string name="nav_install">AIM</string>

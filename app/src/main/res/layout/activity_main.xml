@@ -293,7 +293,7 @@
                 android:fontFamily="@font/source_sans3_regular"
                 android:gravity="center"
                 android:lineSpacingExtra="3dp"
-                android:text="Move the phone in a figure-8 pattern and tilt it. Stay away from metal and magnets."
+                android:text="Move the phone in a figure-8 and tilt it. Stay away from metal. Hold upright to face, or pitch the top edge at the tower to sight."
                 android:textColor="#DDFFFFFF"
                 android:textSize="14sp" />
 

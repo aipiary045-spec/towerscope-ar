@@ -1,6 +1,5 @@
 package com.towerscope.ar.ui
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -16,9 +15,9 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
+import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.towerscope.ar.R
@@ -66,6 +65,7 @@ class CompassRadarView @JvmOverloads constructor(
 
     private var targetHeadingDegrees: Double? = null
     private var displayedHeadingDegrees: Double? = null
+    private var rotationRateDps: Double = 0.0
     private var maxDistanceMeters: Float = 2000f
     private var markers: List<TowerMarker> = emptyList()
     private var focusTowerId: String? = null
@@ -154,7 +154,17 @@ class CompassRadarView @JvmOverloads constructor(
 
     private var towerBitmapTeal: Bitmap? = null
     private var towerBitmapYellow: Bitmap? = null
-    private var headingAnimator: ValueAnimator? = null
+    private var frameLoopActive = false
+
+    private val choreographer = Choreographer.getInstance()
+    private val frameCallback = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!frameLoopActive || !isAttachedToWindow) return
+            stepHeadingTowardTarget()
+            invalidate()
+            choreographer.postFrameCallback(this)
+        }
+    }
 
     init {
         val drawable = ContextCompat.getDrawable(context, R.drawable.ic_tower_lattice)
@@ -176,6 +186,7 @@ class CompassRadarView @JvmOverloads constructor(
         markers: List<TowerMarker>,
         focusTowerId: String?,
         focusLine: String,
+        rotationRateDps: Double,
         accentColor: Int,
         secondaryColor: Int,
         textColor: Int,
@@ -184,6 +195,7 @@ class CompassRadarView @JvmOverloads constructor(
         this.maxDistanceMeters = maxDistanceMeters.coerceAtLeast(1f)
         this.markers = markers
         this.focusTowerId = focusTowerId
+        this.rotationRateDps = rotationRateDps.coerceAtLeast(0.0)
         this.accentColor = accentColor
         this.secondaryColor = secondaryColor
         this.textColor = textColor
@@ -200,41 +212,44 @@ class CompassRadarView @JvmOverloads constructor(
             towerBitmapYellow = tintedBitmap(d, accentColor, w, h)
         }
 
-        animateHeadingTo(headingDegrees)
+        targetHeadingDegrees = headingDegrees
+        if (headingDegrees != null && displayedHeadingDegrees == null) {
+            displayedHeadingDegrees = headingDegrees
+        }
+        if (headingDegrees != null) {
+            startFrameLoop()
+        } else {
+            stopFrameLoop()
+            displayedHeadingDegrees = null
+        }
         invalidate()
     }
 
-    private fun animateHeadingTo(heading: Double?) {
-        targetHeadingDegrees = heading
-        if (heading == null) {
+    private fun startFrameLoop() {
+        if (frameLoopActive || !isAttachedToWindow) return
+        frameLoopActive = true
+        choreographer.postFrameCallback(frameCallback)
+    }
+
+    private fun stopFrameLoop() {
+        frameLoopActive = false
+        choreographer.removeFrameCallback(frameCallback)
+    }
+
+    private fun stepHeadingTowardTarget() {
+        val target = targetHeadingDegrees ?: run {
             displayedHeadingDegrees = null
-            headingAnimator?.cancel()
             return
         }
-        val from = displayedHeadingDegrees
-        if (from == null) {
-            displayedHeadingDegrees = heading
+        val current = displayedHeadingDegrees ?: run {
+            displayedHeadingDegrees = target
             return
         }
-        var delta = heading - from
-        while (delta > 180.0) delta -= 360.0
-        while (delta < -180.0) delta += 360.0
-        if (kotlin.math.abs(delta) < 0.15) {
-            displayedHeadingDegrees = heading
-            return
-        }
-        headingAnimator?.cancel()
-        val start = from
-        headingAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 140L
-            interpolator = DecelerateInterpolator()
-            addUpdateListener { anim ->
-                val t = anim.animatedValue as Float
-                displayedHeadingDegrees = GeoUtils.normalizeBearing(start + delta * t)
-                invalidate()
-            }
-            start()
-        }
+        displayedHeadingDegrees = CompassHeadingSmoother.stepToward(
+            current = current,
+            target = target,
+            rotationRateDps = rotationRateDps
+        )
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -559,7 +574,12 @@ class CompassRadarView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
-        headingAnimator?.cancel()
+        stopFrameLoop()
         super.onDetachedFromWindow()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (targetHeadingDegrees != null) startFrameLoop()
     }
 }
