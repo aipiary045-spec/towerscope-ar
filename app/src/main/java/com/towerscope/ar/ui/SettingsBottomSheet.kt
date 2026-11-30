@@ -22,10 +22,12 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
+import com.towerscope.ar.BuildConfig
 import com.towerscope.ar.DataMenuActivity
 import com.towerscope.ar.MainActivity
 import com.towerscope.ar.R
 import com.towerscope.ar.util.CoordinateFormat
+import com.towerscope.ar.util.CrashLog
 import com.towerscope.ar.util.DistanceUnitSystem
 import com.towerscope.ar.util.GeoUtils
 import com.towerscope.ar.util.LinkEstimate
@@ -90,6 +92,10 @@ class SettingsBottomSheet : BottomSheetDialogFragment() {
         val clearInstallButton = view.findViewById<MaterialButton>(R.id.settingsClearInstallButton)
         val showHiddenButton = view.findViewById<MaterialButton>(R.id.settingsShowHiddenButton)
         val closeButton = view.findViewById<MaterialButton>(R.id.settingsCloseButton)
+        view.findViewById<TextView>(R.id.settingsBuildInfo).text = listOfNotNull(
+            getString(R.string.settings_build, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+            CrashLog.lastSummary(requireContext())?.let { getString(R.string.settings_crash, it) }
+        ).joinToString("\n")
 
         bindAccordion(
             header = view.findViewById(R.id.settingsHeaderAppearance),

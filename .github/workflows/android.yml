@@ -1,0 +1,35 @@
+name: Android
+
+on:
+  push:
+    branches:
+      - "salvage/**"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Gradle and the Android toolchain
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/toolchain
+          key: toolchain-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'scripts/setup-android-toolchain.sh', 'app/build.gradle.kts') }}
+
+      - name: Install JDK and Android SDK
+        run: scripts/setup-android-toolchain.sh
+
+      - name: Build, test and lint
+        run: |
+          source "$HOME/toolchain/env.sh"
+          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug

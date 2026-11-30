@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import com.towerscope.ar.ui.AppTheme
 import com.towerscope.ar.ui.HudTheme
+import com.towerscope.ar.util.CrashLog
 import org.osmdroid.config.Configuration
 import java.io.File
 
@@ -13,6 +14,7 @@ class TowerScopeApp : Application() {
     override fun onCreate() {
         super.onCreate()
         applyStoredTheme()
+        CrashLog.install(this)
         try {
             val cfg = Configuration.getInstance()
             val base = File(cacheDir, "osmdroid")

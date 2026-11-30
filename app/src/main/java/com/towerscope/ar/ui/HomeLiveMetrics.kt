@@ -36,9 +36,9 @@ object HomeLiveMetrics {
     private var lastPingMs: Double? = null
 
     /**
-     * The speed tile only asks whether there is a usable connection, and only
-     * when no saved speed run exists. Hold that answer for a while rather than
-     * rebuilding a whole connection snapshot on every dashboard tick.
+     * The speed tile only asks whether the link is usable, so it never needs a
+     * whole connection snapshot. Hold the answer for a while rather than
+     * asking ConnectivityManager on every dashboard tick.
      */
     private const val ONLINE_FRESH_MS = 15_000L
     private const val ONLINE_RETRY_MS = 5_000L
@@ -71,7 +71,13 @@ object HomeLiveMetrics {
         bindWifi(context, wifiMonitor, wifiMonitor.currentLink(), wifi)
         bindInternet(context, latestLatency(), internet)
         val snapshot = NetworkSession.lastSpeedSnapshot(context)
-        bindSpeed(context, snapshot, speed, offline = snapshot == null && !latestOnline(context))
+        bindSpeed(
+            context = context,
+            snapshot = snapshot,
+            ageMs = NetworkSession.speedSnapshotAgeMs(context),
+            online = latestOnline(context),
+            views = speed
+        )
     }
 
     private suspend fun latestLatency(): Double? {
@@ -155,20 +161,40 @@ object HomeLiveMetrics {
     private fun bindSpeed(
         context: Context,
         snapshot: NetworkSession.SpeedSnapshot?,
-        views: MetricViews,
-        offline: Boolean
+        ageMs: Long?,
+        online: Boolean,
+        views: MetricViews
     ) {
         views.label.setText(R.string.home_metric_speed)
         if (snapshot != null) {
+            val age = RelativeAge.label(ageMs)
             views.hero.text = String.format(Locale.US, "%.0f Mbps", snapshot.downloadMbps)
-            views.hero.setTextColor(ContextCompat.getColor(context, R.color.status_clear))
-            views.meta.text =
-                String.format(Locale.US, "%.0f↑ · %.0f ms", snapshot.uploadMbps, snapshot.latencyMs)
-        } else {
-            views.hero.text = if (offline) {
-                context.getString(R.string.hub_preview_offline)
+            // A saved run stays on screen, but a stale one is dimmed so the
+            // number is not mistaken for the current link speed.
+            views.hero.setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    if (online) R.color.status_clear else R.color.text_muted
+                )
+            )
+            views.meta.text = if (online) {
+                listOfNotNull(
+                    String.format(
+                        Locale.US,
+                        "%.0f↑ · %.0f ms",
+                        snapshot.uploadMbps,
+                        snapshot.latencyMs
+                    ),
+                    age
+                ).joinToString(" · ")
             } else {
+                context.getString(R.string.home_speed_offline_meta, age ?: "—")
+            }
+        } else {
+            views.hero.text = if (online) {
                 "—"
+            } else {
+                context.getString(R.string.hub_preview_offline)
             }
             views.hero.setTextColor(ContextCompat.getColor(context, R.color.text_muted))
             views.meta.text = context.getString(R.string.hub_preview_speed_none)

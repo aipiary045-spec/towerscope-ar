@@ -760,6 +760,16 @@
             </LinearLayout>
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/settingsBuildInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:textColor="@color/text_muted"
+            android:textSize="11sp" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/settingsCloseButton"
             style="@style/Widget.MaterialComponents.Button.TextButton"
