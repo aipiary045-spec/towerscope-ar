@@ -6,7 +6,6 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.towerscope.ar.R
-import com.towerscope.ar.network.ConnectionSnapshot
 import com.towerscope.ar.network.ConnectionSnapshotCollector
 import com.towerscope.ar.network.NetworkSession
 import com.towerscope.ar.network.PingMonitor
@@ -36,6 +35,17 @@ object HomeLiveMetrics {
     private var lastPingAtMs: Long? = null
     private var lastPingMs: Double? = null
 
+    /**
+     * The speed tile only asks whether there is a usable connection, and only
+     * when no saved speed run exists. Hold that answer for a while rather than
+     * rebuilding a whole connection snapshot on every dashboard tick.
+     */
+    private const val ONLINE_FRESH_MS = 15_000L
+    private const val ONLINE_RETRY_MS = 5_000L
+
+    private var lastOnlineAtMs: Long? = null
+    private var lastOnline: Boolean? = null
+
     data class MetricViews(
         val label: TextView,
         val hero: TextView,
@@ -61,10 +71,7 @@ object HomeLiveMetrics {
         bindWifi(context, wifiMonitor, wifiMonitor.currentLink(), wifi)
         bindInternet(context, latestLatency(), internet)
         val snapshot = NetworkSession.lastSpeedSnapshot(context)
-        val connection = withContext(Dispatchers.IO) {
-            ConnectionSnapshotCollector.collect(context, fetchPublicIp = false)
-        }
-        bindSpeed(context, snapshot, speed, connection)
+        bindSpeed(context, snapshot, speed, offline = snapshot == null && !latestOnline(context))
     }
 
     private suspend fun latestLatency(): Double? {
@@ -79,6 +86,23 @@ object HomeLiveMetrics {
         lastPingAtMs = SystemClock.elapsedRealtime()
         lastPingMs = probed
         return probed
+    }
+
+    private suspend fun latestOnline(context: Context): Boolean {
+        val lastAt = lastOnlineAtMs
+        val cached = lastOnline
+        if (lastAt != null && cached != null) {
+            val freshMs = if (cached) ONLINE_FRESH_MS else ONLINE_RETRY_MS
+            if (SystemClock.elapsedRealtime() - lastAt < freshMs) {
+                return cached
+            }
+        }
+        val online = withContext(Dispatchers.IO) {
+            ConnectionSnapshotCollector.isOnline(context)
+        }
+        lastOnlineAtMs = SystemClock.elapsedRealtime()
+        lastOnline = online
+        return online
     }
 
     private fun bindWifi(
@@ -132,7 +156,7 @@ object HomeLiveMetrics {
         context: Context,
         snapshot: NetworkSession.SpeedSnapshot?,
         views: MetricViews,
-        connection: ConnectionSnapshot
+        offline: Boolean
     ) {
         views.label.setText(R.string.home_metric_speed)
         if (snapshot != null) {
@@ -141,10 +165,10 @@ object HomeLiveMetrics {
             views.meta.text =
                 String.format(Locale.US, "%.0f↑ · %.0f ms", snapshot.uploadMbps, snapshot.latencyMs)
         } else {
-            views.hero.text = if (connection.isConnected || connection.isValidated) {
-                "—"
-            } else {
+            views.hero.text = if (offline) {
                 context.getString(R.string.hub_preview_offline)
+            } else {
+                "—"
             }
             views.hero.setTextColor(ContextCompat.getColor(context, R.color.text_muted))
             views.meta.text = context.getString(R.string.hub_preview_speed_none)

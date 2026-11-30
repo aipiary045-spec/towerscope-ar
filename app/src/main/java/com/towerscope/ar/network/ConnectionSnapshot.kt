@@ -34,6 +34,18 @@ data class ConnectionSnapshot(
  */
 object ConnectionSnapshotCollector {
 
+    /**
+     * Just the "can we use the internet right now" bit of the snapshot, for
+     * callers that only need the online/offline decision. Two local service
+     * lookups, no link properties, no Wi-Fi read and no network traffic.
+     */
+    fun isOnline(context: Context): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val caps = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) } ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ||
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
     suspend fun collect(context: Context, fetchPublicIp: Boolean = true): ConnectionSnapshot =
         withContext(Dispatchers.IO) {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
