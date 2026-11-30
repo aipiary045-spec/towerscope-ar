@@ -25,6 +25,7 @@ import com.towerscope.ar.network.WifiLinkStatus
 import com.towerscope.ar.network.WifiMonitor
 import com.towerscope.ar.network.WifiScanAp
 import com.towerscope.ar.ui.NetworkTopologyBinder
+import com.towerscope.ar.ui.ScreenHeaderView
 import com.towerscope.ar.ui.SystemBars
 import com.towerscope.ar.ui.WifiScanAdapter
 import kotlinx.coroutines.Job
@@ -110,7 +111,7 @@ class WifiMonitorActivity : AppCompatActivity() {
 
         scanButton.setOnClickListener { ensureScanPermissionAndStart() }
         findViewById<MaterialButton>(R.id.wifiBackButton).setOnClickListener { finish() }
-        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
+        findViewById<ScreenHeaderView>(R.id.screenHeader).action.setOnClickListener { share() }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

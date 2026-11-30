@@ -25,6 +25,7 @@ import com.towerscope.ar.network.SubnetHost
 import com.towerscope.ar.network.SubnetScanner
 import com.towerscope.ar.network.TestResultExport
 import com.towerscope.ar.ui.LanScanResultAdapter
+import com.towerscope.ar.ui.ScreenHeaderView
 import com.towerscope.ar.ui.SystemBars
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -85,7 +86,7 @@ class LanScannerActivity : AppCompatActivity() {
             adapter = resultsAdapter
             itemAnimator = null
         }
-        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
+        findViewById<ScreenHeaderView>(R.id.screenHeader).action.setOnClickListener { share() }
 
         setPortMode(false)
 

@@ -21,6 +21,7 @@ import com.towerscope.ar.network.SpeedTestResult
 import com.towerscope.ar.network.TestResultExport
 import com.towerscope.ar.ui.LatencyGraphView
 import com.towerscope.ar.ui.SpeedGaugeView
+import com.towerscope.ar.ui.ScreenHeaderView
 import com.towerscope.ar.ui.SystemBars
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -86,7 +87,7 @@ class SpeedTestActivity : AppCompatActivity() {
             runningJob?.cancel()
             finish()
         }
-        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
+        findViewById<ScreenHeaderView>(R.id.screenHeader).action.setOnClickListener { share() }
     }
 
     override fun onDestroy() {

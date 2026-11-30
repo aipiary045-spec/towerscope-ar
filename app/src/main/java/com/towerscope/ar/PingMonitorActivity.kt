@@ -22,6 +22,7 @@ import com.towerscope.ar.network.PingHostStats
 import com.towerscope.ar.network.PingMonitor
 import com.towerscope.ar.network.TestResultExport
 import com.towerscope.ar.ui.PingHostStatsAdapter
+import com.towerscope.ar.ui.ScreenHeaderView
 import com.towerscope.ar.ui.SystemBars
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -84,7 +85,7 @@ class PingMonitorActivity : AppCompatActivity() {
             stopPing(showSummary = false)
             finish()
         }
-        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
+        findViewById<ScreenHeaderView>(R.id.screenHeader).action.setOnClickListener { share() }
     }
 
     override fun onStop() {

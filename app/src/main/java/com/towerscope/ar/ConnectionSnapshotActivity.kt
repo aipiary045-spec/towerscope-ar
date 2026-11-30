@@ -8,6 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.towerscope.ar.network.ConnectionSnapshotCollector
 import com.towerscope.ar.network.TestResultExport
+import com.towerscope.ar.ui.ScreenHeaderView
 import com.towerscope.ar.ui.SystemBars
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -39,7 +40,7 @@ class ConnectionSnapshotActivity : AppCompatActivity() {
         gatewayValue = findViewById(R.id.connectionGatewayValue)
 
         findViewById<MaterialButton>(R.id.connectionRefreshButton).setOnClickListener { refresh() }
-        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
+        findViewById<ScreenHeaderView>(R.id.screenHeader).action.setOnClickListener { share() }
         refresh()
     }
 

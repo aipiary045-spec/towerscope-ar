@@ -7,9 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.towerscope.ar.network.WifiMonitor
 import com.towerscope.ar.ui.BottomNav
 import com.towerscope.ar.ui.BottomNavTab
@@ -128,12 +126,9 @@ class NetworkHubActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        // Opening the hub stays cheap: cached scan, no ping.
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                refreshPreviews(probeInternet = false, rescanWifi = false)
-            }
-        }
+        // Opening the hub stays cheap: cached scan, no ping. A single refresh per
+        // start, so there is no flow to keep collecting between starts.
+        lifecycleScope.launch { refreshPreviews(probeInternet = false, rescanWifi = false) }
     }
 
     private suspend fun refreshPreviews(probeInternet: Boolean, rescanWifi: Boolean) {

@@ -235,7 +235,7 @@
             android:padding="14dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_compass_rose"
-            android:tint="@color/accent_yellow" />
+            app:tint="@color/accent_yellow" />
 
         <ImageButton
             android:id="@+id/settingsButton"
@@ -248,7 +248,7 @@
             android:padding="15dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_settings_cog"
-            android:tint="@color/accent_teal" />
+            app:tint="@color/accent_teal" />
     </LinearLayout>
 
     <FrameLayout
@@ -273,7 +273,7 @@
                 android:layout_height="72dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_compass_rose"
-                android:tint="@color/accent_yellow" />
+                app:tint="@color/accent_yellow" />
 
             <TextView
                 android:id="@+id/compassImproveTitle"

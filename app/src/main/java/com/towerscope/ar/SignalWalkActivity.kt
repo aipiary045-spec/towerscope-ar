@@ -22,6 +22,7 @@ import com.towerscope.ar.network.SignalWalkSnapshot
 import com.towerscope.ar.network.SignalWalkWeakSpot
 import com.towerscope.ar.network.TestResultExport
 import com.towerscope.ar.network.WifiMonitor
+import com.towerscope.ar.ui.ScreenHeaderView
 import com.towerscope.ar.ui.SystemBars
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -63,7 +64,7 @@ class SignalWalkActivity : AppCompatActivity() {
         statusView = findViewById(R.id.signalWalkStatus)
         resultView = findViewById(R.id.signalWalkResult)
         toggleButton = findViewById(R.id.signalWalkToggleButton)
-        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
+        findViewById<ScreenHeaderView>(R.id.screenHeader).action.setOnClickListener { share() }
 
         toggleButton.setOnClickListener { toggleRecording() }
         resultView.text = getString(

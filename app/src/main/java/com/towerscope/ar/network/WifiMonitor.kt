@@ -1,14 +1,17 @@
 package com.towerscope.ar.network
 
+import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.wifi.ScanResult
 import android.net.wifi.WifiManager
 import android.os.Build
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -199,9 +202,19 @@ class WifiMonitor(context: Context) {
 
     fun startScan(): Boolean = runCatching { wifi.startScan() }.getOrDefault(false)
 
+    /**
+     * Cached scan results. The platform throws when the location permission is
+     * missing, and the hub reads this every time it opens, so a denied prompt
+     * returns an empty list instead of taking the screen down.
+     */
     @Suppress("DEPRECATION")
     fun latestScanResults(): List<WifiScanAp> {
-        val results = wifi.scanResults ?: emptyList()
+        val granted = ContextCompat.checkSelfPermission(
+            appContext,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) return emptyList()
+        val results = runCatching { wifi.scanResults }.getOrNull() ?: emptyList()
         return results
             .mapNotNull { it.toScanAp() }
             .sortedByDescending { it.rssiDbm }

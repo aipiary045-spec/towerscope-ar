@@ -13,6 +13,7 @@ import com.google.android.material.button.MaterialButton
 import com.towerscope.ar.network.ChannelPlanner
 import com.towerscope.ar.network.TestResultExport
 import com.towerscope.ar.network.WifiMonitor
+import com.towerscope.ar.ui.ScreenHeaderView
 import com.towerscope.ar.ui.SystemBars
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -48,7 +49,7 @@ class ChannelPlannerActivity : AppCompatActivity() {
         resultView = findViewById(R.id.channelPlannerResult)
 
         findViewById<MaterialButton>(R.id.channelPlannerScanButton).setOnClickListener { ensureScan() }
-        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
+        findViewById<ScreenHeaderView>(R.id.screenHeader).action.setOnClickListener { share() }
         findViewById<MaterialButton>(R.id.channelPlannerBackButton).setOnClickListener {
             scanJob?.cancel()
             finish()
