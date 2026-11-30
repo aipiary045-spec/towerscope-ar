@@ -211,49 +211,24 @@ class SiteBrowserActivity : AppCompatActivity() {
             installLongitude = slice.installLongitude,
             locationMode = slice.locationMode
         )
-        val location = state.positioningLocation()
         val outOfRangeLabel = applicationContext.getString(R.string.site_browser_out_of_range)
-        val entries = state.towers
-            .asSequence()
-            .filter { tower -> tower.id !in state.hiddenTowerIds && matchesSearch(tower, query) }
-            .map { tower ->
-                val distance = location?.let {
-                    GeoUtils.haversineMeters(
-                        it.latitude,
-                        it.longitude,
-                        tower.latitude,
-                        tower.longitude
-                    )
-                }
-                tower to distance
-            }
-            .sortedWith(
-                compareBy(
-                    { it.second ?: Double.MAX_VALUE },
-                    { it.first.name.lowercase() }
-                )
-            )
-            .toList()
-
-        val rows = entries.map { (tower, distance) ->
-            val inRange = distance == null || distance <= state.maxDistanceMeters
-            val bearing = state.bearingTo(tower)
+        val rows = rankSites(state, query).map { entry ->
             val meta = buildString {
-                append(distance?.let { GeoUtils.formatDistance(it) } ?: "—")
-                if (bearing != null) {
-                    append("  ·  Az ").append(GeoUtils.formatAzimuthPadded(bearing))
+                append(entry.distanceMeters?.let { GeoUtils.formatDistance(it) } ?: "—")
+                if (entry.bearingDegrees != null) {
+                    append("  ·  Az ").append(GeoUtils.formatAzimuthPadded(entry.bearingDegrees))
                 }
-                if (!inRange) {
+                if (!entry.inRange) {
                     append("  ·  ").append(outOfRangeLabel)
                 }
                 append('\n')
-                append(GeoUtils.formatCoordinates(tower.latitude, tower.longitude))
+                append(GeoUtils.formatCoordinates(entry.tower.latitude, entry.tower.longitude))
             }
             SiteBrowserAdapter.Row(
-                towerId = tower.id,
-                name = tower.name,
+                towerId = entry.tower.id,
+                name = entry.tower.name,
                 meta = meta,
-                inRange = inRange
+                inRange = entry.inRange
             )
         }
 
@@ -295,14 +270,6 @@ class SiteBrowserActivity : AppCompatActivity() {
         }
     }
 
-    private fun matchesSearch(tower: Tower, query: String): Boolean {
-        if (query.isEmpty()) return true
-        if (tower.name.contains(query, ignoreCase = true)) return true
-        if (tower.id.contains(query, ignoreCase = true)) return true
-        return GeoUtils.formatCoordinates(tower.latitude, tower.longitude)
-            .contains(query, ignoreCase = true)
-    }
-
     private fun openTowerDetails(towerId: String) {
         if (navigating) return
         viewModel.selectTower(towerId)
@@ -317,5 +284,66 @@ class SiteBrowserActivity : AppCompatActivity() {
         navigating = true
         viewModel.selectTower(towerId)
         startActivity(TowerIntents.open(this, activityClass, towerId))
+    }
+
+    companion object {
+
+        /** A site as the browser lists it: range verdict plus the numbers behind it. */
+        internal data class RankedSite(
+            val tower: Tower,
+            /** Meters from the observer, or null until a location fix exists. */
+            val distanceMeters: Double?,
+            /** Azimuth to the site, or null until a location fix exists. */
+            val bearingDegrees: Double?,
+            /** False only when a known distance exceeds [TowerUiState.maxDistanceMeters]. */
+            val inRange: Boolean
+        )
+
+        /**
+         * Distance, bearing and max-range filtering for the site browser.
+         *
+         * Adapted from the WispEaze helpers onto [TowerUiState.positioningLocation] so a
+         * dropped pin resolves exactly as it does elsewhere in the app, and measured with
+         * [GeoUtils] rather than the old range helpers. Unknown distance counts as in range.
+         */
+        internal fun rankSites(state: TowerUiState, query: String): List<RankedSite> {
+            val location = state.positioningLocation()
+            return state.towers
+                .asSequence()
+                .filter { tower ->
+                    tower.id !in state.hiddenTowerIds && matchesSearch(tower, query)
+                }
+                .map { tower ->
+                    val distance = location?.let {
+                        GeoUtils.haversineMeters(
+                            it.latitude,
+                            it.longitude,
+                            tower.latitude,
+                            tower.longitude
+                        )
+                    }
+                    RankedSite(
+                        tower = tower,
+                        distanceMeters = distance,
+                        bearingDegrees = state.bearingTo(tower),
+                        inRange = distance == null || distance <= state.maxDistanceMeters
+                    )
+                }
+                .sortedWith(
+                    compareBy(
+                        { it.distanceMeters ?: Double.MAX_VALUE },
+                        { it.tower.name.lowercase() }
+                    )
+                )
+                .toList()
+        }
+
+        private fun matchesSearch(tower: Tower, query: String): Boolean {
+            if (query.isEmpty()) return true
+            if (tower.name.contains(query, ignoreCase = true)) return true
+            if (tower.id.contains(query, ignoreCase = true)) return true
+            return GeoUtils.formatCoordinates(tower.latitude, tower.longitude)
+                .contains(query, ignoreCase = true)
+        }
     }
 }
