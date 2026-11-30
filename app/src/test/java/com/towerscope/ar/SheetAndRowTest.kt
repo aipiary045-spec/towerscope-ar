@@ -42,6 +42,23 @@ class SheetAndRowTest {
     }
 
     @Test
+    fun wifiTopologyPanelInflatesWithItsBoundIds() {
+        val root = inflate(R.layout.include_wifi_topology)
+        listOf(
+            R.id.wifiTopoInternetDetail,
+            R.id.wifiTopoInternetStatus,
+            R.id.wifiTopoApDetail,
+            R.id.wifiTopoDeviceLabel,
+            R.id.wifiTopoDeviceDetail
+        ).forEach { id ->
+            assertNotNull(
+                "include_wifi_topology is missing ${context.resources.getResourceEntryName(id)}",
+                root.findViewById<View>(id)
+            )
+        }
+    }
+
+    @Test
     fun everyRowLayoutInflatesWithItsBoundIds() {
         fun check(layout: Int, vararg ids: Int) {
             val root = inflate(layout)

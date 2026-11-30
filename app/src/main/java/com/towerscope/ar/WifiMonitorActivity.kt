@@ -17,12 +17,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.towerscope.ar.network.ChannelPlanner
+import com.towerscope.ar.network.ConnectionSnapshotCollector
 import com.towerscope.ar.network.InterferenceLevel
 import com.towerscope.ar.network.TestResultExport
 import com.towerscope.ar.network.WifiChannelAnalysis
 import com.towerscope.ar.network.WifiLinkStatus
 import com.towerscope.ar.network.WifiMonitor
 import com.towerscope.ar.network.WifiScanAp
+import com.towerscope.ar.ui.NetworkTopologyBinder
 import com.towerscope.ar.ui.SystemBars
 import com.towerscope.ar.ui.WifiScanAdapter
 import kotlinx.coroutines.Job
@@ -54,6 +56,10 @@ class WifiMonitorActivity : AppCompatActivity() {
     private lateinit var factorSpectrum: View
     private lateinit var factorRadio: View
     private lateinit var factorChannel: View
+    private lateinit var topologyRoot: View
+    private var topologyJob: Job? = null
+    private var topologyPublicIpv4: String? = null
+    private var publicIpRequested = false
     private var scanJob: Job? = null
     private var latestScan: List<WifiScanAp> = emptyList()
     private var lastPlannerReport = ""
@@ -93,6 +99,7 @@ class WifiMonitorActivity : AppCompatActivity() {
         factorSpectrum = findViewById(R.id.wifiFactorSpectrum)
         factorRadio = findViewById(R.id.wifiFactorRadio)
         factorChannel = findViewById(R.id.wifiFactorChannel)
+        topologyRoot = findViewById(R.id.wifiTopology)
 
         scanAdapter = WifiScanAdapter()
         findViewById<RecyclerView>(R.id.wifiScanList).apply {
@@ -118,6 +125,7 @@ class WifiMonitorActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         refreshLink()
+        refreshTopology(fetchPublicIp = true)
         if (hasScanPermission()) {
             startScan()
         }
@@ -126,7 +134,32 @@ class WifiMonitorActivity : AppCompatActivity() {
     override fun onStop() {
         scanJob?.cancel()
         scanJob = null
+        topologyJob?.cancel()
+        topologyJob = null
         super.onStop()
+    }
+
+    /**
+     * The path card only changes when the link does, so it is refreshed on start
+     * and after each scan instead of from the one-second link tick. The public IP
+     * costs a network round trip, so it is looked up once per screen open and
+     * reused by the later refreshes.
+     */
+    private fun refreshTopology(fetchPublicIp: Boolean = false) {
+        val shouldFetchPublicIp = fetchPublicIp && !publicIpRequested
+        if (shouldFetchPublicIp) publicIpRequested = true
+        topologyJob?.cancel()
+        topologyJob = lifecycleScope.launch {
+            val snapshot = ConnectionSnapshotCollector.collect(
+                this@WifiMonitorActivity,
+                fetchPublicIp = shouldFetchPublicIp
+            )
+            snapshot.publicIpv4?.let { topologyPublicIpv4 = it }
+            NetworkTopologyBinder.bind(
+                topologyRoot,
+                snapshot.copy(publicIpv4 = snapshot.publicIpv4 ?: topologyPublicIpv4)
+            )
+        }
     }
 
     private fun refreshLink() {
@@ -312,6 +345,7 @@ class WifiMonitorActivity : AppCompatActivity() {
                 latestScan = monitor.annotateScan(link, results)
                 renderScanRows(latestScan)
                 refreshLink()
+                refreshTopology()
                 val overlap = latestScan.count { it.overlapWithActive }
                 scanStatus.text = if (latestScan.isEmpty()) {
                     "No APs found — try again outdoors / near CPE"

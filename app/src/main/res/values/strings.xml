@@ -265,6 +265,9 @@
     <string name="wifi_channel_planner">Channel planner</string>
     <string name="wifi_planner_waiting">Scan nearby APs for channel recommendations</string>
     <string name="wifi_nearby_aps">Nearby access points</string>
+    <string name="wifi_topo_internet">Internet</string>
+    <string name="wifi_topo_access_point">Access Point</string>
+    <string name="wifi_topo_device">This device</string>
     <string name="ping_monitor_eyebrow">RF · PING</string>
     <string name="ping_monitor_title">Ping &amp; loss</string>
     <string name="ping_monitor_sub">ICMP multi‑IP · optional TCP :port</string>
