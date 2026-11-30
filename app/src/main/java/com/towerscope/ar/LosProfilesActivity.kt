@@ -86,6 +86,7 @@ class LosProfilesActivity : AppCompatActivity() {
             alsoBottom = findViewById(R.id.losFooter)
         )
         viewModel = ViewModelProvider(this)[TowerScopeViewModel::class.java]
+        intent.getStringExtra(TowerIntents.EXTRA_TOWER_ID)?.let { viewModel.selectTower(it) }
 
         subtitle = findViewById(R.id.losRangeSubtitle)
         status = findViewById(R.id.losRangeStatus)

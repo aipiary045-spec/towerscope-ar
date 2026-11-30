@@ -111,6 +111,7 @@ class MapActivity : AppCompatActivity() {
         )
 
         setupMap()
+        intent.getStringExtra(TowerIntents.EXTRA_TOWER_ID)?.let { viewModel.selectTower(it) }
 
         rangeToggle.setOnClickListener {
             val showAll = !viewModel.uiState.value.mapShowAllSites

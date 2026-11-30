@@ -86,7 +86,7 @@
                     android:layout_marginTop="8dp" />
 
                 <include
-                    android:id="@+id/hubSubnetRow"
+                    android:id="@+id/hubLanRow"
                     layout="@layout/item_hub_tool_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -115,6 +115,20 @@
 
                 <include
                     android:id="@+id/hubDiagnoseRow"
+                    layout="@layout/item_hub_tool_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+
+                <include
+                    android:id="@+id/hubSnapshotRow"
+                    layout="@layout/item_hub_tool_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+
+                <include
+                    android:id="@+id/hubWalkRow"
                     layout="@layout/item_hub_tool_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

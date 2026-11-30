@@ -46,4 +46,37 @@
         android:text="MAC — · host"
         android:textColor="@color/text_muted"
         android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/subnetRowOpenButton"
+            style="@style/Widget.TowerScope.Button.Ghost"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:insetLeft="0dp"
+            android:insetRight="0dp"
+            android:minWidth="0dp"
+            android:text="@string/lan_row_open"
+            android:textSize="10sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/subnetRowPortButton"
+            style="@style/Widget.TowerScope.Button.Ghost"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:insetLeft="0dp"
+            android:insetRight="0dp"
+            android:minWidth="0dp"
+            android:text="@string/lan_row_ports"
+            android:textSize="10sp" />
+    </LinearLayout>
 </LinearLayout>

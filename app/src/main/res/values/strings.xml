@@ -74,4 +74,109 @@
     <string name="coordinate_entry_hint">30.2672, -97.7431 · long-press to paste</string>
     <string name="coordinate_entry_apply">Set location</string>
     <string name="coordinate_entry_invalid">Use decimal degrees, e.g. 30.2672, -97.7431</string>
+
+    <!-- Batch 2 field tools: LAN scanner, connection snapshot, signal walk, site browser -->
+    <string name="tool_share">Share</string>
+    <string name="tool_stop">Stop</string>
+
+    <string name="lan_scan_eyebrow">RF · LAN</string>
+    <string name="lan_scan_title">LAN scanner</string>
+    <string name="lan_scan_sub">Subnet sweep · port probe · MAC · tap to open</string>
+    <string name="lan_scan_share_subject">LAN port scan</string>
+    <string name="lan_scan_mode_discover">Discover</string>
+    <string name="lan_scan_mode_port">Ports</string>
+    <string name="lan_scan_subnet_label">LOCAL SUBNET</string>
+    <string name="lan_scan_no_subnet">No active IPv4 interface</string>
+    <string name="lan_scan_connect_wifi">Connect to Wi‑Fi, then scan</string>
+    <string name="lan_scan_discover_ready">Ready · sweeps the subnet for live hosts</string>
+    <string name="lan_scan_port_ready">Ready · probes preset ports on discovered hosts</string>
+    <string name="lan_scan_preset_label">PORT PRESET</string>
+    <string name="lan_scan_host_hint">Host · blank scans the subnet</string>
+    <string name="lan_scan_extra_hint">Extra ports · 80,8080,9000-9100</string>
+    <string name="lan_scan_results">RESULTS</string>
+    <string name="lan_scan_start">Scan subnet</string>
+    <string name="lan_scan_start_ports">Scan ports</string>
+    <string name="lan_scan_discover_progress">Scanning %1$d / %2$d…</string>
+    <string name="lan_scan_discover_done">Done · %1$d hosts found</string>
+    <string name="lan_scan_port_results_header">OPEN PORTS</string>
+    <string name="lan_scan_no_open_ports">No open ports found on %1$d hosts</string>
+    <string name="lan_scan_no_browser">No browser available for %1$s</string>
+    <string name="lan_row_open">Open</string>
+    <string name="lan_row_ports">Ports</string>
+    <string name="port_scan_no_devices">No scan targets on this network</string>
+    <string name="port_scan_discovering">Discovering hosts…</string>
+    <string name="port_scan_discovering_progress">Discovering %1$d / %2$d…</string>
+    <string name="port_scan_scanning_progress">%1$s · host %2$d/%3$d · port %4$d/%5$d · %6$d open</string>
+    <string name="port_scan_done_none">No open ports · %1$d hosts × %2$d ports</string>
+    <string name="port_scan_done_single">%1$d open ports on %2$s</string>
+    <string name="port_scan_done_network">%1$d open ports across %2$d hosts of %3$d scanned</string>
+
+    <string name="connection_eyebrow">RF · LINK</string>
+    <string name="connection_title">Connection snapshot</string>
+    <string name="connection_sub">Link · Wi‑Fi · IP · DNS · MTU</string>
+    <string name="connection_refresh">Refresh</string>
+    <string name="connection_refreshing">Refreshing…</string>
+    <string name="connection_connected">Connected · %1$s · %2$s</string>
+    <string name="connection_validated">validated</string>
+    <string name="connection_unvalidated">unvalidated</string>
+    <string name="connection_disconnected">Not connected</string>
+    <string name="connection_link">LINK</string>
+    <string name="connection_signal">SIGNAL</string>
+    <string name="connection_local_ip">LOCAL IP</string>
+    <string name="connection_gateway">GATEWAY</string>
+    <string name="connection_share_subject">Connection snapshot</string>
+
+    <string name="signal_walk_eyebrow">RF · WALK</string>
+    <string name="signal_walk_title">Signal walk</string>
+    <string name="signal_walk_sub">Walk the site · log dBm · note weak spots</string>
+    <string name="signal_walk_idle">Idle · 0s</string>
+    <string name="signal_walk_idle_hint">Start a walk to log RSSI every second.</string>
+    <string name="signal_walk_hint">Prompts for a note when signal drops below %1$d dBm.</string>
+    <string name="signal_walk_start">Start walk</string>
+    <string name="signal_walk_recording">Recording · walk around</string>
+    <string name="signal_walk_stopped">Stopped</string>
+    <string name="signal_walk_summary_label">TRACE</string>
+    <string name="signal_walk_share_subject">Signal walk</string>
+    <string name="signal_walk_weak_title">Weak spot</string>
+    <string name="signal_walk_weak_prompt">Signal dropped below the walk threshold.</string>
+    <string name="signal_walk_weak_message">Signal dropped to %1$d dBm. Add a note for this spot:</string>
+    <string name="signal_walk_weak_gps">GPS %1$.5f, %2$.5f</string>
+    <string name="signal_walk_weak_no_gps">No GPS fix · the note is still saved</string>
+    <string name="signal_walk_weak_note_hint">Note · behind the rack, near the elevator…</string>
+    <string name="signal_walk_weak_save">Save spot</string>
+    <string name="signal_walk_weak_skip">Skip</string>
+    <plurals name="signal_walk_spots">
+        <item quantity="one"> · %1$d spot</item>
+        <item quantity="other"> · %1$d spots</item>
+    </plurals>
+    <plurals name="signal_walk_spots_logged">
+        <item quantity="one"> · %1$d spot logged</item>
+        <item quantity="other"> · %1$d spots logged</item>
+    </plurals>
+
+    <string name="site_browser_eyebrow">SITES · INDEX</string>
+    <string name="site_browser_title">Site browser</string>
+    <string name="site_browser_sub">Search imports · distance · bearing</string>
+    <string name="site_browser_search_hint">Search name, ID, or coordinates</string>
+    <string name="site_browser_import">Import</string>
+    <string name="site_browser_status_empty">No sites imported</string>
+    <string name="site_browser_status_count">%1$d sites</string>
+    <string name="site_browser_status_filtered">%1$d of %2$d sites</string>
+    <string name="site_browser_empty_import">Import a CSV or KML from the Install hub to browse sites here.</string>
+    <string name="site_browser_empty_search">No site matches this search.</string>
+    <string name="site_browser_in_range">IN RANGE</string>
+    <string name="site_browser_out_of_range">out of range</string>
+    <string name="site_browser_details">Details</string>
+    <string name="site_browser_aim">Aim</string>
+    <string name="site_browser_map">Map</string>
+    <string name="site_browser_los">LOS</string>
+
+    <string name="home_job_lan_scan">LAN scanner</string>
+    <string name="home_job_lan_scan_sub">Hosts · MAC · open ports · tap to open</string>
+    <string name="home_job_snapshot">Connection snapshot</string>
+    <string name="home_job_snapshot_sub">Link · signal · IP · DNS · MTU</string>
+    <string name="home_job_signal_walk">Signal walk</string>
+    <string name="home_job_signal_walk_sub">Walk · dBm trace · weak spots</string>
+    <string name="home_job_sites">Site browser</string>
+    <string name="home_job_sites_sub">Search · distance · bearing</string>
 </resources>

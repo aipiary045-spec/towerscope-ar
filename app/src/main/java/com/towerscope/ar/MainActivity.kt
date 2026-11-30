@@ -95,6 +95,7 @@ class MainActivity : AppCompatActivity() {
         applySystemBarInsets()
         wireActions()
         observeState()
+        intent.getStringExtra(TowerIntents.EXTRA_TOWER_ID)?.let { viewModel.selectTower(it) }
         ensurePermissions()
         if (intent.getBooleanExtra(EXTRA_START_COMPASS_IMPROVE, false) ||
             intent.getBooleanExtra(EXTRA_START_CALIBRATION, false)

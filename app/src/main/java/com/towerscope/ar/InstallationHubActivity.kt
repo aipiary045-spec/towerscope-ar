@@ -48,8 +48,16 @@ class InstallationHubActivity : AppCompatActivity() {
         ) { startActivity(Intent(this, LosProfilesActivity::class.java)) }
 
         bindRow(
-            rowId = R.id.installHubImportButton,
+            rowId = R.id.installHubSitesRow,
             index = "04",
+            icon = R.drawable.ic_tower_lattice,
+            title = R.string.home_job_sites,
+            subtitle = R.string.home_job_sites_sub
+        ) { startActivity(Intent(this, SiteBrowserActivity::class.java)) }
+
+        bindRow(
+            rowId = R.id.installHubImportButton,
+            index = "05",
             icon = R.drawable.ic_tower_lattice,
             title = R.string.home_import_sites,
             subtitle = R.string.home_import_hint

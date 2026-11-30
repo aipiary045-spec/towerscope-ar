@@ -56,12 +56,12 @@ class NetworkHubActivity : AppCompatActivity() {
         ) { startActivity(Intent(this, PingMonitorActivity::class.java)) }
 
         bindTile(
-            rowId = R.id.hubSubnetRow,
+            rowId = R.id.hubLanRow,
             index = "05",
             icon = R.drawable.ic_subnet_scan,
-            title = R.string.home_job_subnet,
-            subtitle = R.string.home_job_subnet_sub
-        ) { startActivity(Intent(this, SubnetScannerActivity::class.java)) }
+            title = R.string.home_job_lan_scan,
+            subtitle = R.string.home_job_lan_scan_sub
+        ) { startActivity(Intent(this, LanScannerActivity::class.java)) }
 
         bindTile(
             rowId = R.id.hubDnsRow,
@@ -94,6 +94,22 @@ class NetworkHubActivity : AppCompatActivity() {
             title = R.string.home_job_diagnose,
             subtitle = R.string.home_job_diagnose_sub
         ) { startActivity(Intent(this, NetworkDiagnoseActivity::class.java)) }
+
+        bindTile(
+            rowId = R.id.hubSnapshotRow,
+            index = "10",
+            icon = R.drawable.ic_network_diagnose,
+            title = R.string.home_job_snapshot,
+            subtitle = R.string.home_job_snapshot_sub
+        ) { startActivity(Intent(this, ConnectionSnapshotActivity::class.java)) }
+
+        bindTile(
+            rowId = R.id.hubWalkRow,
+            index = "11",
+            icon = R.drawable.ic_wifi_signal,
+            title = R.string.home_job_signal_walk,
+            subtitle = R.string.home_job_signal_walk_sub
+        ) { startActivity(Intent(this, SignalWalkActivity::class.java)) }
     }
 
     private fun bindTile(
