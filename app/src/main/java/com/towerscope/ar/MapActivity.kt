@@ -79,7 +79,7 @@ class MapActivity : AppCompatActivity() {
             viewModel.startLocationUpdates(includeHeading = false)
             render(viewModel.uiState.value)
         } else {
-            focusLabel.text = "Location permission required"
+            focusLabel.text = getString(R.string.map_permission_required)
         }
     }
 
@@ -106,7 +106,7 @@ class MapActivity : AppCompatActivity() {
             viewModel = viewModel,
             onCoordinatesApplied = { latitude, longitude ->
                 snapToCustomLocation(latitude, longitude)
-                metaLabel.text = "Custom location set from coordinates"
+                metaLabel.text = getString(R.string.map_custom_set_coords)
             }
         )
 
@@ -130,11 +130,11 @@ class MapActivity : AppCompatActivity() {
         }
         findViewById<android.widget.ImageButton>(R.id.mapInstallButton).setOnClickListener {
             viewModel.setInstallSiteFromGps()
-            metaLabel.text = "Dropped pin at GPS · long-press map to move it"
+            metaLabel.text = getString(R.string.map_custom_set_gps)
         }
         findViewById<android.widget.ImageButton>(R.id.mapInstallButton).setOnLongClickListener {
             viewModel.clearInstallSite()
-            metaLabel.text = "Pin cleared · using live GPS"
+            metaLabel.text = getString(R.string.map_custom_cleared)
             true
         }
         findViewById<android.widget.ImageButton>(R.id.mapBasemapButton).setOnClickListener {
@@ -189,7 +189,7 @@ class MapActivity : AppCompatActivity() {
                 if (p == null) return false
                 viewModel.setInstallSite(p.latitude, p.longitude)
                 snapToCustomLocation(p.latitude, p.longitude)
-                metaLabel.text = "Dropped pin · range and LOS now use this point"
+                metaLabel.text = getString(R.string.map_custom_pinned)
                 return true
             }
         }
@@ -202,7 +202,7 @@ class MapActivity : AppCompatActivity() {
         val source = TILE_SOURCES[tileIndex]
         mapView.setTileSource(source)
         mapView.invalidate()
-        metaLabel.text = "Basemap · ${source.name()}"
+        metaLabel.text = getString(R.string.map_basemap, source.name())
     }
 
     override fun onResume() {
@@ -247,9 +247,9 @@ class MapActivity : AppCompatActivity() {
             getString(R.string.map_range_nearby)
         }
         focusLabel.text = when {
-            focus == null && state.towers.isEmpty() -> "No sites loaded — import in Installation Hub"
-            focus == null && state.mapShowAllSites -> "No sites to show"
-            focus == null -> "No AP in range"
+            focus == null && state.towers.isEmpty() -> getString(R.string.map_no_sites)
+            focus == null && state.mapShowAllSites -> getString(R.string.map_no_sites_show)
+            focus == null -> getString(R.string.map_no_ap_range)
             else -> focus.name
         }
         locationSourceChip.render(state, this)
@@ -391,7 +391,7 @@ class MapActivity : AppCompatActivity() {
             if (userMarker == null) {
                 userMarker = Marker(mapView).apply {
                     position = userPoint
-                    title = "You (GPS)"
+                    title = getString(R.string.map_you_marker)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     icon = userIcon()
                 }
@@ -408,7 +408,7 @@ class MapActivity : AppCompatActivity() {
             if (installMarker == null) {
                 installMarker = Marker(mapView).apply {
                     position = installPoint
-                    title = "Install site"
+                    title = getString(R.string.map_install_marker)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                     icon = installIcon()
                 }
