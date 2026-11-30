@@ -14,228 +14,223 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <LinearLayout
+        <ScrollView
+            android:id="@+id/homeScroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/screen_padding"
-            android:paddingTop="12dp"
-            android:paddingBottom="10dp">
+            android:clipToPadding="false"
+            android:fillViewport="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/stamp_semibold"
-                        android:letterSpacing="0.22"
-                        android:text="@string/home_greeting"
-                        android:textColor="@color/accent_yellow"
-                        android:textSize="28sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/stamp_regular"
-                        android:letterSpacing="0.28"
-                        android:text="@string/home_greeting_sub"
-                        android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="12dp"
-                android:background="@color/border_luminous" />
-
-            <LinearLayout
-                android:id="@+id/homeNetworkHubButton"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_nav_tile"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:minHeight="@dimen/tap_min"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="@dimen/screen_padding"
+                android:paddingTop="12dp"
+                android:paddingBottom="24dp">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/stamp_semibold"
-                        android:letterSpacing="0.22"
-                        android:text="@string/home_rf_channel"
-                        android:textColor="@color/accent_yellow"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/stamp_semibold"
-                        android:letterSpacing="0.12"
-                        android:text="@string/home_open_rf"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
+                <!-- Time-of-day greeting, set at runtime by FieldGreeting. -->
                 <TextView
+                    android:id="@+id/homeGreeting"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="@font/stamp_semibold"
-                    android:letterSpacing="0.06"
-                    android:text="@string/home_hub_network"
-                    android:textColor="@color/text_primary"
-                    android:textSize="36sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="@font/stamp_regular"
-                    android:letterSpacing="0.04"
-                    android:lineSpacingExtra="4dp"
-                    android:text="@string/home_hub_network_tools"
-                    android:textColor="@color/text_muted"
-                    android:textSize="16sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/homeInstallHubButton"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_nav_tile"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:minHeight="@dimen/tap_min"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/stamp_semibold"
-                        android:letterSpacing="0.22"
-                        android:text="@string/home_aim_channel"
-                        android:textColor="@color/accent_teal"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/stamp_semibold"
-                        android:letterSpacing="0.12"
-                        android:text="@string/home_open_aim"
-                        android:textColor="@color/text_primary"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="@font/stamp_semibold"
-                    android:letterSpacing="0.06"
-                    android:text="@string/home_hub_install"
-                    android:textColor="@color/text_primary"
-                    android:textSize="36sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="@font/stamp_regular"
-                    android:letterSpacing="0.04"
-                    android:lineSpacingExtra="4dp"
-                    android:text="@string/home_hub_install_tools"
-                    android:textColor="@color/text_muted"
-                    android:textSize="16sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/homeSettingsButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_key"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:minHeight="@dimen/tap_min"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="10dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/data_mono"
-                    android:text="@string/home_config_strip"
+                    android:fontFamily="@font/source_sans3_semibold"
+                    android:letterSpacing="0.1"
+                    android:text="@string/home_greeting_morning"
+                    android:textAllCaps="true"
                     android:textColor="@color/accent_yellow"
-                    android:textSize="16sp" />
+                    android:textSize="11sp" />
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_icon_well">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@string/app_name"
+                            android:src="@mipmap/ic_launcher" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/source_sans3_semibold"
+                            android:text="@string/app_name"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/screen_title" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/source_sans3_regular"
+                            android:text="@string/home_tagline"
+                            android:textColor="@color/text_muted"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/homeLocationChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_metric_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/source_sans3_semibold"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="6dp"
+                        android:text="@string/location_chip_gps_waiting"
+                        android:textColor="@color/accent_teal"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <include
+                    android:id="@+id/homeHeroCompass"
+                    layout="@layout/include_hero_action_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <include
+                        android:id="@+id/homeMetricWifi"
+                        layout="@layout/include_home_metric_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/homeMetricInternet"
+                        layout="@layout/include_home_metric_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/homeMetricSpeed"
+                        layout="@layout/include_home_metric_tile"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:fontFamily="@font/source_sans3_semibold"
+                    android:text="@string/home_section_nearby"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp" />
+
+                <TextView
+                    android:id="@+id/homeSitesSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/source_sans3_regular"
+                    android:text="@string/home_no_sites"
+                    android:textColor="@color/text_muted"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/homeNearbySitesCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_metric_card"
+                    android:orientation="vertical"
+                    android:paddingVertical="4dp">
+
+                    <TextView
+                        android:id="@+id/homeNearbySitesEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/source_sans3_regular"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="12dp"
+                        android:text="@string/home_nearest_none"
+                        android:textColor="@color/text_muted"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:id="@+id/homeNearbySitesList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/homeGpsStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/source_sans3_regular"
+                    android:text="@string/home_gps_waiting"
+                    android:textColor="@color/text_dim"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:fontFamily="@font/source_sans3_semibold"
+                    android:text="@string/home_section_browse"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_metric_card"
                     android:orientation="vertical">
 
-                    <TextView
+                    <include
+                        android:id="@+id/homeNetworkHubButton"
+                        layout="@layout/include_home_hub_link_inline"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/stamp_semibold"
-                        android:letterSpacing="0.12"
-                        android:text="@string/home_settings"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
+                        android:layout_height="wrap_content" />
 
-                    <TextView
+                    <View
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/stamp_regular"
-                        android:text="@string/home_settings_hint"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:layout_height="1dp"
+                        android:layout_marginStart="66dp"
+                        android:background="@color/border_strong" />
+
+                    <include
+                        android:id="@+id/homeInstallHubButton"
+                        layout="@layout/include_home_hub_link_inline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
                 </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
+        </ScrollView>
 
         <FrameLayout
             android:id="@+id/homeBottomNav"
