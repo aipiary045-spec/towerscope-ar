@@ -2,6 +2,7 @@ package com.towerscope.ar.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Typeface
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -22,14 +23,20 @@ object BottomNav {
     fun bind(activity: FragmentActivity, selected: BottomNavTab) {
         val root = activity.findViewById<android.view.View>(R.id.bottomNavBar) ?: return
         val active = ContextCompat.getColor(activity, R.color.accent_yellow)
-        val idle = ContextCompat.getColor(activity, R.color.text_muted)
+        val idle = ContextCompat.getColor(activity, R.color.text_dim)
+        val semibold = Typeface.create(activity.resources.getFont(R.font.source_sans3_semibold), Typeface.NORMAL)
+        val regular = Typeface.create(activity.resources.getFont(R.font.source_sans3_regular), Typeface.NORMAL)
 
         fun style(tab: BottomNavTab, tabId: Int, iconId: Int, labelId: Int) {
             val on = tab == selected
-            val key = root.findViewById<android.view.View>(tabId)
-            key.setBackgroundResource(if (on) R.drawable.bg_key_selected else R.drawable.bg_key)
+            root.findViewById<android.view.View>(tabId).setBackgroundResource(
+                if (on) R.drawable.bg_nav_item_selected else R.drawable.bg_nav_item_idle
+            )
             root.findViewById<ImageView>(iconId).setColorFilter(if (on) active else idle)
-            root.findViewById<TextView>(labelId).setTextColor(if (on) active else idle)
+            root.findViewById<TextView>(labelId).apply {
+                setTextColor(if (on) active else idle)
+                typeface = if (on) semibold else regular
+            }
         }
 
         style(BottomNavTab.HOME, R.id.navHome, R.id.navHomeIcon, R.id.navHomeLabel)

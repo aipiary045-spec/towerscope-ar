@@ -1,149 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/bottomNavBar"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_nav"
-    android:gravity="center_vertical"
-    android:minHeight="72dp"
-    android:orientation="horizontal"
-    android:paddingHorizontal="8dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:background="@drawable/bg_nav_floating"
+    android:clipToPadding="false">
 
     <LinearLayout
-        android:id="@+id/navHome"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginEnd="4dp"
-        android:layout_weight="1"
-        android:background="@drawable/bg_key"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:minHeight="@dimen/key_min"
-        android:orientation="vertical"
-        android:paddingVertical="6dp">
+        android:id="@+id/bottomNavBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nav_dock_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
-        <ImageView
-            android:id="@+id/navHomeIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:contentDescription="@string/nav_home"
-            android:src="@drawable/ic_nav_home"
-            android:tint="@color/accent_yellow" />
+        <LinearLayout
+            android:id="@+id/navHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_nav_item_idle"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
 
-        <TextView
-            android:id="@+id/navHomeLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/stamp_semibold"
-            android:letterSpacing="0.16"
-            android:text="@string/nav_home"
-            android:textColor="@color/accent_yellow"
-            android:textSize="11sp" />
+            <ImageView
+                android:id="@+id/navHomeIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/nav_home"
+                android:src="@drawable/ic_nav_home" />
+
+            <TextView
+                android:id="@+id/navHomeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/source_sans3_regular"
+                android:text="@string/nav_home"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navNetwork"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_nav_item_idle"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
+
+            <ImageView
+                android:id="@+id/navNetworkIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/nav_network"
+                android:src="@drawable/ic_wifi_signal" />
+
+            <TextView
+                android:id="@+id/navNetworkLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/source_sans3_regular"
+                android:text="@string/nav_network"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navInstall"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_nav_item_idle"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
+
+            <ImageView
+                android:id="@+id/navInstallIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/nav_install"
+                android:src="@drawable/ic_satellite_map" />
+
+            <TextView
+                android:id="@+id/navInstallLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/source_sans3_regular"
+                android:text="@string/nav_install"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navSettings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_nav_item_idle"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
+
+            <ImageView
+                android:id="@+id/navSettingsIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/nav_settings"
+                android:src="@drawable/ic_settings_cog" />
+
+            <TextView
+                android:id="@+id/navSettingsLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/source_sans3_regular"
+                android:text="@string/nav_settings"
+                android:textSize="11sp" />
+        </LinearLayout>
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/navNetwork"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginHorizontal="4dp"
-        android:layout_weight="1"
-        android:background="@drawable/bg_key"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:minHeight="@dimen/key_min"
-        android:orientation="vertical"
-        android:paddingVertical="6dp">
-
-        <ImageView
-            android:id="@+id/navNetworkIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:contentDescription="@string/nav_network"
-            android:src="@drawable/ic_wifi_signal"
-            android:tint="@color/text_dim" />
-
-        <TextView
-            android:id="@+id/navNetworkLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/stamp_semibold"
-            android:letterSpacing="0.16"
-            android:text="@string/nav_network"
-            android:textColor="@color/text_dim"
-            android:textSize="11sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/navInstall"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginHorizontal="4dp"
-        android:layout_weight="1"
-        android:background="@drawable/bg_key"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:minHeight="@dimen/key_min"
-        android:orientation="vertical"
-        android:paddingVertical="6dp">
-
-        <ImageView
-            android:id="@+id/navInstallIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:contentDescription="@string/nav_install"
-            android:src="@drawable/ic_satellite_map"
-            android:tint="@color/text_dim" />
-
-        <TextView
-            android:id="@+id/navInstallLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/stamp_semibold"
-            android:letterSpacing="0.16"
-            android:text="@string/nav_install"
-            android:textColor="@color/text_dim"
-            android:textSize="11sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/navSettings"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginStart="4dp"
-        android:layout_weight="1"
-        android:background="@drawable/bg_key"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:minHeight="@dimen/key_min"
-        android:orientation="vertical"
-        android:paddingVertical="6dp">
-
-        <ImageView
-            android:id="@+id/navSettingsIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:contentDescription="@string/nav_settings"
-            android:src="@drawable/ic_settings_cog"
-            android:tint="@color/text_dim" />
-
-        <TextView
-            android:id="@+id/navSettingsLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/stamp_semibold"
-            android:letterSpacing="0.16"
-            android:text="@string/nav_settings"
-            android:textColor="@color/text_dim"
-            android:textSize="11sp" />
-    </LinearLayout>
-</LinearLayout>
+</FrameLayout>
