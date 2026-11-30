@@ -74,12 +74,6 @@ class SignalWalkActivity : AppCompatActivity() {
         requestLocationIfNeeded()
     }
 
-    override fun onDestroy() {
-        weakSpotDialog?.dismiss()
-        weakSpotDialog = null
-        super.onDestroy()
-    }
-
     override fun onStop() {
         if (!isChangingConfigurations) {
             stopRecording()
@@ -115,7 +109,7 @@ class SignalWalkActivity : AppCompatActivity() {
                     val merged = snapshot.copy(weakSpots = weakSpots.toList())
                     lastSnapshot = merged
                     val latest = snapshot.samples.lastOrNull()
-                    updateStatus(merged, latest?.rssiDbm)
+                    updateStatus(merged.durationSec, latest?.rssiDbm)
                     latest?.rssiDbm?.let { rssi ->
                         handleWeakSpotSample(rssi, latest, merged.durationSec)
                     }
@@ -142,9 +136,9 @@ class SignalWalkActivity : AppCompatActivity() {
         weakSpotDialogShowing = false
     }
 
-    private fun updateStatus(snapshot: SignalWalkSnapshot, latestRssi: Int?) {
+    private fun updateStatus(durationSec: Double, latestRssi: Int?) {
         statusView.text = buildString {
-            append(String.format(Locale.US, "%.0fs", snapshot.durationSec))
+            append(String.format(Locale.US, "%.0fs", durationSec))
             latestRssi?.let { append(" · $it dBm") }
             if (weakSpots.isNotEmpty()) {
                 append(

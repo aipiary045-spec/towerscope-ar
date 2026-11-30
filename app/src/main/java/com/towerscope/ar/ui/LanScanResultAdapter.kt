@@ -13,7 +13,6 @@ import com.towerscope.ar.network.SubnetHost
 import java.util.Locale
 
 class LanScanResultAdapter(
-    private val onOpenHost: (SubnetHost) -> Unit,
     private val onPortScanHost: (String) -> Unit,
     private val onOpenUrl: (String) -> Unit
 ) : ListAdapter<LanScanResultAdapter.Item, RecyclerView.ViewHolder>(DIFF) {
@@ -136,7 +135,7 @@ class LanScanResultAdapter(
             }
         }
         holder.meta.text = meta
-        holder.openButton.setOnClickListener { onOpenHost(host) }
+        holder.openButton.setOnClickListener { onOpenUrl(host.httpUrl) }
         holder.portButton.setOnClickListener { onPortScanHost(host.ip) }
     }
 

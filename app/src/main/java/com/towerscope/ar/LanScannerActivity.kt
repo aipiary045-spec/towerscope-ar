@@ -77,9 +77,8 @@ class LanScannerActivity : AppCompatActivity() {
         contentScroll = findViewById(R.id.lanContentScroll)
         scanButton = findViewById(R.id.lanScanButton)
         resultsAdapter = LanScanResultAdapter(
-            onOpenHost = { openUrl(it.httpUrl) },
-            onPortScanHost = { portScanHost(it) },
-            onOpenUrl = { openUrl(it) }
+            onPortScanHost = ::portScanHost,
+            onOpenUrl = ::openUrl
         )
         resultsList.apply {
             layoutManager = LinearLayoutManager(this@LanScannerActivity)
@@ -88,8 +87,7 @@ class LanScannerActivity : AppCompatActivity() {
         }
         findViewById<MaterialButton>(R.id.lanShareButton).setOnClickListener { share() }
 
-        portMode = intent.getStringExtra(EXTRA_MODE) == MODE_PORT
-        setPortMode(portMode)
+        setPortMode(false)
 
         modeDiscoverButton.setOnClickListener {
             if (scanJob?.isActive == true) return@setOnClickListener
@@ -126,7 +124,7 @@ class LanScannerActivity : AppCompatActivity() {
     }
 
     private fun updateModeUi() {
-        if (!hasPortResults()) {
+        if (!hasResults()) {
             resultsHeader.isVisible = false
         }
         if (!isScanning()) {
@@ -222,7 +220,6 @@ class LanScannerActivity : AppCompatActivity() {
         val singleHost = hostOverride.isNotBlank()
 
         prepareScan()
-        resultsHeader.isVisible = true
 
         scanJob = lifecycleScope.launch {
             val targets = if (singleHost) {
@@ -263,11 +260,11 @@ class LanScannerActivity : AppCompatActivity() {
             }
 
             clearResults()
-            var openCount = 0
+            var progressOpenCount = 0
             val networkResult = PortScanner.scanMany(targets, ports) {
                     hostIndex, hostTotal, host, scanned, portTotal, hit ->
                 withContext(Dispatchers.Main.immediate) {
-                    if (hit != null) openCount++
+                    if (hit != null) progressOpenCount++
                     statusLabel.text = getString(
                         R.string.port_scan_scanning_progress,
                         host,
@@ -275,7 +272,7 @@ class LanScannerActivity : AppCompatActivity() {
                         hostTotal,
                         scanned,
                         portTotal,
-                        openCount
+                        progressOpenCount
                     )
                 }
             }
@@ -290,7 +287,7 @@ class LanScannerActivity : AppCompatActivity() {
             }
 
             val withOpen = networkResult.results.count { it.openPorts.isNotEmpty() }
-            openCount = networkResult.results.sumOf { it.openPorts.size }
+            val openCount = networkResult.results.sumOf { it.openPorts.size }
             statusLabel.text = when {
                 networkResult.error != null -> networkResult.error
                 openCount == 0 -> getString(
@@ -330,7 +327,6 @@ class LanScannerActivity : AppCompatActivity() {
         extraPortsInput.isEnabled = false
         if (portMode) portOptions.isVisible = false
         scanButton.text = getString(R.string.tool_stop)
-        resultsHeader.isVisible = portMode
     }
 
     private fun finishScan() {
@@ -339,14 +335,10 @@ class LanScannerActivity : AppCompatActivity() {
         modePortButton.isEnabled = true
         presetSpinner.isEnabled = true
         extraPortsInput.isEnabled = true
-        if (portMode) portOptions.isVisible = true
-        scanButton.text = getString(
-            if (portMode) R.string.lan_scan_start_ports else R.string.lan_scan_start
-        )
-        updateModeUi()
+        setPortMode(portMode)
     }
 
-    private fun hasPortResults(): Boolean = resultItems.isNotEmpty() && portMode
+    private fun hasResults(): Boolean = resultItems.isNotEmpty()
 
     private fun renderPortResults(result: NetworkPortScanResult) {
         resultItems.clear()
@@ -417,9 +409,4 @@ class LanScannerActivity : AppCompatActivity() {
         }
     }
 
-    companion object {
-        const val EXTRA_MODE = "lan_scan_mode"
-        const val MODE_DISCOVER = "discover"
-        const val MODE_PORT = "port"
-    }
 }
