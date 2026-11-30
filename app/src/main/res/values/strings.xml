@@ -179,4 +179,40 @@
     <string name="home_job_signal_walk_sub">Walk · dBm trace · weak spots</string>
     <string name="home_job_sites">Site browser</string>
     <string name="home_job_sites_sub">Search · distance · bearing</string>
+
+    <!-- Wi-Fi monitor, ping monitor, Path Doctor -->
+    <string name="wifi_monitor_eyebrow">RF · WI‑FI</string>
+    <string name="wifi_monitor_title">Wi‑Fi signal</string>
+    <string name="wifi_monitor_sub">Live channel · overlap · scan · planner</string>
+    <string name="wifi_scan_button">Scan</string>
+    <string name="wifi_scan_hint">Tap Scan to refresh nearby networks</string>
+    <string name="wifi_factors_title">Wi‑Fi health</string>
+    <string name="wifi_factor_spectrum">Spectrum</string>
+    <string name="wifi_factor_radio">Radio</string>
+    <string name="wifi_factor_channel">Channel health</string>
+    <string name="wifi_channel_planner">Channel planner</string>
+    <string name="wifi_planner_waiting">Scan nearby APs for channel recommendations</string>
+    <string name="wifi_nearby_aps">Nearby access points</string>
+    <string name="ping_monitor_eyebrow">RF · PING</string>
+    <string name="ping_monitor_title">Ping &amp; loss</string>
+    <string name="ping_monitor_sub">ICMP multi‑IP · optional TCP :port</string>
+    <string name="ping_start">Start ping</string>
+    <string name="ping_duration_label">Duration</string>
+    <string name="ping_duration_live">Live</string>
+    <string name="ping_duration_1m">1 min</string>
+    <string name="ping_duration_2m">2 min</string>
+    <string name="ping_duration_5m">5 min</string>
+    <string name="ping_hosts_label">Hosts</string>
+    <string name="ping_recent_label">Recent</string>
+    <string name="ping_status_label">Status</string>
+    <string name="ping_per_host_label">Per host</string>
+    <string name="ping_log_label">Live log</string>
+    <string name="diagnose_eyebrow">RF · PATH</string>
+    <string name="diagnose_title">Path Doctor</string>
+    <string name="diagnose_sub">Link · DNS · TCP · TLS · HTTP</string>
+    <string name="diagnose_target_label">Target</string>
+    <string name="diagnose_run">Run Path Doctor</string>
+    <string name="diagnose_verdict_label">Verdict</string>
+    <string name="diagnose_verdict_idle">Enter a host and run Path Doctor</string>
+    <string name="diagnose_layers_label">Layers</string>
 </resources>

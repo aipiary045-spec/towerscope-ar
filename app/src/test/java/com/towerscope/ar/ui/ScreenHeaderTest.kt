@@ -68,6 +68,26 @@ class ScreenHeaderTest {
             title = R.string.connection_title,
             subtitle = R.string.connection_sub,
             action = R.string.tool_share
+        ),
+        Screen(
+            layout = R.layout.activity_wifi_monitor,
+            eyebrow = R.string.wifi_monitor_eyebrow,
+            title = R.string.wifi_monitor_title,
+            subtitle = R.string.wifi_monitor_sub,
+            action = R.string.tool_share
+        ),
+        Screen(
+            layout = R.layout.activity_ping_monitor,
+            eyebrow = R.string.ping_monitor_eyebrow,
+            title = R.string.ping_monitor_title,
+            subtitle = R.string.ping_monitor_sub,
+            action = R.string.tool_share
+        ),
+        Screen(
+            layout = R.layout.activity_network_diagnose,
+            eyebrow = R.string.diagnose_eyebrow,
+            title = R.string.diagnose_title,
+            subtitle = R.string.diagnose_sub
         )
     )
 

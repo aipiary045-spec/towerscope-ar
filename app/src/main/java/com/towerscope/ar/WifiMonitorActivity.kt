@@ -3,21 +3,28 @@ package com.towerscope.ar
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.widget.LinearLayout
+import android.view.View
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import com.towerscope.ar.network.ChannelPlanner
 import com.towerscope.ar.network.InterferenceLevel
+import com.towerscope.ar.network.TestResultExport
+import com.towerscope.ar.network.WifiChannelAnalysis
+import com.towerscope.ar.network.WifiLinkStatus
 import com.towerscope.ar.network.WifiMonitor
 import com.towerscope.ar.network.WifiScanAp
 import com.towerscope.ar.ui.SystemBars
+import com.towerscope.ar.ui.WifiScanAdapter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -25,7 +32,8 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * Field Wi‑Fi RSSI monitor: live channel, overlapping APs, interference hints.
+ * Field Wi‑Fi RSSI monitor: live channel, overlapping APs, interference hints
+ * and a channel plan built from the last scan.
  */
 class WifiMonitorActivity : AppCompatActivity() {
 
@@ -38,11 +46,17 @@ class WifiMonitorActivity : AppCompatActivity() {
     private lateinit var overlapSummary: TextView
     private lateinit var interferenceLevel: TextView
     private lateinit var interferenceHints: TextView
+    private lateinit var plannerStatus: TextView
+    private lateinit var plannerResult: TextView
     private lateinit var scanStatus: TextView
-    private lateinit var scanList: LinearLayout
+    private lateinit var scanAdapter: WifiScanAdapter
     private lateinit var scanButton: MaterialButton
+    private lateinit var factorSpectrum: View
+    private lateinit var factorRadio: View
+    private lateinit var factorChannel: View
     private var scanJob: Job? = null
     private var latestScan: List<WifiScanAp> = emptyList()
+    private var lastPlannerReport = ""
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -72,12 +86,24 @@ class WifiMonitorActivity : AppCompatActivity() {
         overlapSummary = findViewById(R.id.wifiOverlapSummary)
         interferenceLevel = findViewById(R.id.wifiInterferenceLevel)
         interferenceHints = findViewById(R.id.wifiInterferenceHints)
+        plannerStatus = findViewById(R.id.wifiPlannerStatus)
+        plannerResult = findViewById(R.id.wifiPlannerResult)
         scanStatus = findViewById(R.id.wifiScanStatus)
-        scanList = findViewById(R.id.wifiScanList)
         scanButton = findViewById(R.id.wifiScanButton)
+        factorSpectrum = findViewById(R.id.wifiFactorSpectrum)
+        factorRadio = findViewById(R.id.wifiFactorRadio)
+        factorChannel = findViewById(R.id.wifiFactorChannel)
+
+        scanAdapter = WifiScanAdapter()
+        findViewById<RecyclerView>(R.id.wifiScanList).apply {
+            layoutManager = LinearLayoutManager(this@WifiMonitorActivity)
+            adapter = scanAdapter
+            itemAnimator = null
+        }
 
         scanButton.setOnClickListener { ensureScanPermissionAndStart() }
         findViewById<MaterialButton>(R.id.wifiBackButton).setOnClickListener { finish() }
+        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -171,6 +197,77 @@ class WifiMonitorActivity : AppCompatActivity() {
             )
         )
         interferenceHints.text = analysis.interferenceHints.joinToString("\n")
+        interferenceHints.isVisible = analysis.interferenceHints.isNotEmpty()
+        updateFactorCards(link, analysis)
+        updateChannelPlanner(annotated)
+    }
+
+    private fun updateFactorCards(link: WifiLinkStatus, analysis: WifiChannelAnalysis) {
+        val band = link.band ?: "—"
+        val channel = link.channel?.toString() ?: "—"
+        val freq = link.frequencyMhz?.let { "$it MHz" } ?: "—"
+        bindFactor(
+            factorSpectrum,
+            getString(R.string.wifi_factor_spectrum),
+            "Wi‑Fi band  $band\nChannel width  $freq",
+            link.connected && link.band != null
+        )
+        val rssi = link.rssiDbm
+        val signalLine = rssi?.let { String.format(Locale.US, "Signal  %d dBm", it) } ?: "Signal  —"
+        bindFactor(
+            factorRadio,
+            getString(R.string.wifi_factor_radio),
+            "Link  ${link.linkSpeedMbps ?: "—"} Mbps\n$signalLine",
+            rssi != null && rssi >= -75
+        )
+        bindFactor(
+            factorChannel,
+            getString(R.string.wifi_factor_channel),
+            "Channel  $channel\n${analysis.overlapSummary}",
+            analysis.interferenceLevel != InterferenceLevel.HIGH
+        )
+    }
+
+    private fun bindFactor(root: View, title: String, body: String, ok: Boolean) {
+        root.findViewById<TextView>(R.id.wifiFactorTitle).text = title
+        root.findViewById<TextView>(R.id.wifiFactorBody).text = body
+        root.findViewById<TextView>(R.id.wifiFactorCheck).isVisible = ok
+    }
+
+    private fun updateChannelPlanner(scan: List<WifiScanAp>) {
+        if (scan.isEmpty()) {
+            plannerStatus.setText(R.string.wifi_planner_waiting)
+            plannerResult.text = "—"
+            lastPlannerReport = ""
+            return
+        }
+        val report = ChannelPlanner.analyze(scan)
+        lastPlannerReport = ChannelPlanner.formatReport(report)
+        plannerResult.text = lastPlannerReport
+        val best = report.best5 ?: report.best24 ?: report.best6
+        plannerStatus.text = best?.let {
+            "Best: ch ${it.channel} (${it.band})"
+        } ?: getString(R.string.wifi_planner_waiting)
+    }
+
+    private fun share() {
+        if (lastPlannerReport.isBlank()) return
+        val link = monitor.currentLink()
+        val header = buildString {
+            append("Connected: ")
+            append(ssidLabel.text)
+            append("  ·  ")
+            append(rssiLabel.text)
+            if (link.channel != null) {
+                append("  ·  ch ")
+                append(link.channel)
+            }
+        }
+        TestResultExport.shareText(
+            this,
+            "Wi‑Fi survey",
+            "$header\n\n$lastPlannerReport"
+        )
     }
 
     private fun ensureScanPermissionAndStart() {
@@ -227,36 +324,6 @@ class WifiMonitorActivity : AppCompatActivity() {
     }
 
     private fun renderScanRows(results: List<WifiScanAp>) {
-        scanList.removeAllViews()
-        val inflater = LayoutInflater.from(this)
-        // Show overlapping first, then by RSSI
-        val ordered = results.sortedWith(
-            compareByDescending<WifiScanAp> { it.coChannelWithActive }
-                .thenByDescending { it.overlapWithActive }
-                .thenByDescending { it.rssiDbm }
-        )
-        ordered.take(40).forEach { ap ->
-            val row = inflater.inflate(R.layout.item_wifi_scan_row, scanList, false)
-            row.findViewById<TextView>(R.id.wifiRowSsid).text = ap.ssid
-            val flag = when {
-                ap.coChannelWithActive -> " · CO‑CH"
-                ap.overlapWithActive -> " · OVERLAP"
-                else -> ""
-            }
-            row.findViewById<TextView>(R.id.wifiRowMeta).text = String.format(
-                Locale.US,
-                "ch %d · %s · %s%s",
-                ap.channel,
-                ap.band,
-                ap.bssid,
-                flag
-            )
-            val rssiView = row.findViewById<TextView>(R.id.wifiRowRssi)
-            rssiView.text = String.format(Locale.US, "%d", ap.rssiDbm)
-            if (ap.overlapWithActive) {
-                rssiView.setTextColor(getColor(R.color.accent_yellow))
-            }
-            scanList.addView(row)
-        }
+        scanAdapter.submitList(WifiScanAdapter.sortForDisplay(results))
     }
 }
