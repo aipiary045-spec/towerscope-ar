@@ -38,7 +38,10 @@ class ScreenHeaderTest {
         val eyebrow: Int,
         val title: Int,
         val subtitle: Int? = null,
-        val action: Int? = null
+        val action: Int? = null,
+        val titleSizeSp: Float = 26f,
+        val titleSpacing: Float = 0.05f,
+        val eyebrowColor: Int? = null
     )
 
     private val screens = listOf(
@@ -141,6 +144,24 @@ class ScreenHeaderTest {
             title = R.string.map_title,
             subtitle = R.string.map_sub,
             action = R.string.map_range_nearby
+        ),
+        // Hubs run the same header at 32sp with wider tracking; AIM keeps its teal eyebrow.
+        Screen(
+            layout = R.layout.activity_network_hub,
+            eyebrow = R.string.hub_network_eyebrow,
+            title = R.string.home_hub_network,
+            subtitle = R.string.hub_network_sub,
+            titleSizeSp = 32f,
+            titleSpacing = 0.08f
+        ),
+        Screen(
+            layout = R.layout.activity_installation_hub,
+            eyebrow = R.string.hub_install_eyebrow,
+            title = R.string.home_hub_install,
+            subtitle = R.string.hub_install_sub,
+            titleSizeSp = 32f,
+            titleSpacing = 0.08f,
+            eyebrowColor = R.color.accent_teal
         )
     )
 
@@ -162,11 +183,24 @@ class ScreenHeaderTest {
             val eyebrow = header.findViewById<TextView>(R.id.headerEyebrow)
             assertEquals(context.getString(screen.eyebrow), eyebrow.text.toString())
             assertEquals(0.22f, eyebrow.letterSpacing, 1e-6f)
+            screen.eyebrowColor?.let {
+                assertEquals(
+                    "$name eyebrow colour",
+                    context.resources.getColor(it, context.theme),
+                    eyebrow.currentTextColor
+                )
+            }
 
             val title = header.findViewById<TextView>(R.id.headerTitle)
             assertEquals(context.getString(screen.title), title.text.toString())
             assertTrue("$name title should be stamped in caps", title.isAllCaps)
-            assertEquals(0.05f, title.letterSpacing, 1e-6f)
+            assertEquals(screen.titleSpacing, title.letterSpacing, 1e-6f)
+            assertEquals(
+                "$name title size",
+                screen.titleSizeSp,
+                title.textSize / context.resources.displayMetrics.scaledDensity,
+                0.05f
+            )
 
             val subtitle = header.findViewById<TextView>(R.id.headerSubtitle)
             screen.subtitle?.let {

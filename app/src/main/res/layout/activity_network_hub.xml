@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/networkHubRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -29,33 +30,16 @@
                 android:paddingTop="14dp"
                 android:paddingBottom="16dp">
 
-                <TextView
+                <!-- Same header as the tool screens, run at hub scale. -->
+                <com.towerscope.ar.ui.ScreenHeaderView
+                    android:id="@+id/screenHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/stamp_semibold"
-                    android:letterSpacing="0.22"
-                    android:text="BAY RF"
-                    android:textColor="@color/accent_yellow"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/stamp_semibold"
-                    android:letterSpacing="0.08"
-                    android:text="@string/home_hub_network"
-                    android:textColor="@color/text_primary"
-                    android:textSize="32sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/stamp_regular"
-                    android:text="On-device field checks"
-                    android:textColor="@color/text_muted"
-                    android:textSize="13sp" />
+                    app:headerEyebrow="@string/hub_network_eyebrow"
+                    app:headerSubtitle="@string/hub_network_sub"
+                    app:headerTitle="@string/home_hub_network"
+                    app:headerTitleSize="32sp"
+                    app:headerTitleSpacing="0.08" />
 
                 <include
                     android:id="@+id/hubWifiRow"

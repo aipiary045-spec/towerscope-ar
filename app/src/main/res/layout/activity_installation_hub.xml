@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/installHubRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -29,33 +30,17 @@
                 android:paddingTop="14dp"
                 android:paddingBottom="16dp">
 
-                <TextView
+                <!-- Same header as the tool screens, run at hub scale with its teal eyebrow. -->
+                <com.towerscope.ar.ui.ScreenHeaderView
+                    android:id="@+id/screenHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/stamp_semibold"
-                    android:letterSpacing="0.22"
-                    android:text="BAY AIM"
-                    android:textColor="@color/accent_teal"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/stamp_semibold"
-                    android:letterSpacing="0.08"
-                    android:text="@string/home_hub_install"
-                    android:textColor="@color/text_primary"
-                    android:textSize="32sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/stamp_regular"
-                    android:text="Compass, locate, path clearance, and site import"
-                    android:textColor="@color/text_muted"
-                    android:textSize="13sp" />
+                    app:headerEyebrow="@string/hub_install_eyebrow"
+                    app:headerEyebrowColor="@color/accent_teal"
+                    app:headerSubtitle="@string/hub_install_sub"
+                    app:headerTitle="@string/home_hub_install"
+                    app:headerTitleSize="32sp"
+                    app:headerTitleSpacing="0.08" />
 
                 <include
                     android:id="@+id/hubCompassRow"

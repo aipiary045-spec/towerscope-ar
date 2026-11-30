@@ -7,5 +7,9 @@
         <attr name="headerSubtitle" format="string" />
         <!-- Optional ghost button label; the button stays gone when this is unset. -->
         <attr name="headerAction" format="string" />
+        <!-- Optional overrides for the hub screens, which run a larger title than tools. -->
+        <attr name="headerTitleSize" format="dimension" />
+        <attr name="headerTitleSpacing" format="float" />
+        <attr name="headerEyebrowColor" format="color" />
     </declare-styleable>
 </resources>

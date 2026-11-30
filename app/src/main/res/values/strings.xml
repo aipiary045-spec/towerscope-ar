@@ -14,6 +14,10 @@
     <string name="home_hub_install">AIM</string>
     <string name="home_hub_install_sub">Compass · Locate · LOS · sites</string>
     <string name="home_hub_install_tools">Compass · Locate · Line of sight · Sites</string>
+    <string name="hub_network_eyebrow">BAY RF</string>
+    <string name="hub_network_sub">On-device field checks</string>
+    <string name="hub_install_eyebrow">BAY AIM</string>
+    <string name="hub_install_sub">Compass, locate, path clearance, and site import</string>
     <string name="home_rf_channel">CH RF</string>
     <string name="home_aim_channel">CH AIM</string>
     <string name="home_open_rf">OPEN RF BAY</string>
