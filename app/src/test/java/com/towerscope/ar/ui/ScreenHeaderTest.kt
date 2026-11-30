@@ -37,7 +37,7 @@ class ScreenHeaderTest {
         val layout: Int,
         val eyebrow: Int,
         val title: Int,
-        val subtitle: Int,
+        val subtitle: Int? = null,
         val action: Int? = null
     )
 
@@ -101,7 +101,27 @@ class ScreenHeaderTest {
             eyebrow = R.string.trace_eyebrow,
             title = R.string.trace_title,
             subtitle = R.string.trace_sub
-        )
+        ),
+        Screen(
+            layout = R.layout.activity_channel_planner,
+            eyebrow = R.string.channel_plan_eyebrow,
+            title = R.string.channel_plan_title,
+            subtitle = R.string.channel_plan_sub,
+            action = R.string.tool_share
+        ),
+        Screen(
+            layout = R.layout.activity_dns_lookup,
+            eyebrow = R.string.dns_eyebrow,
+            title = R.string.dns_title,
+            subtitle = R.string.dns_sub
+        ),
+        // Check LOS overwrites this subtitle at runtime with the GPS/pin line.
+        Screen(
+            layout = R.layout.activity_los_profiles,
+            eyebrow = R.string.los_eyebrow,
+            title = R.string.los_title,
+            subtitle = R.string.los_sub
+        ),
     )
 
     private fun inflate(layout: Int): View = LayoutInflater.from(context).inflate(layout, null)
@@ -129,7 +149,9 @@ class ScreenHeaderTest {
             assertEquals(0.05f, title.letterSpacing, 1e-6f)
 
             val subtitle = header.findViewById<TextView>(R.id.headerSubtitle)
-            assertEquals(context.getString(screen.subtitle), subtitle.text.toString())
+            screen.subtitle?.let {
+                assertEquals(context.getString(it), subtitle.text.toString())
+            }
 
             val action = header.action
             if (screen.action == null) {

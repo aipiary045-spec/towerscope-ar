@@ -1,7 +1,6 @@
 package com.towerscope.ar
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.TextView
@@ -12,6 +11,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.towerscope.ar.network.ChannelPlanner
+import com.towerscope.ar.network.TestResultExport
 import com.towerscope.ar.network.WifiMonitor
 import com.towerscope.ar.ui.SystemBars
 import kotlinx.coroutines.Job
@@ -48,7 +48,7 @@ class ChannelPlannerActivity : AppCompatActivity() {
         resultView = findViewById(R.id.channelPlannerResult)
 
         findViewById<MaterialButton>(R.id.channelPlannerScanButton).setOnClickListener { ensureScan() }
-        findViewById<MaterialButton>(R.id.channelPlannerShareButton).setOnClickListener { share() }
+        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
         findViewById<MaterialButton>(R.id.channelPlannerBackButton).setOnClickListener {
             scanJob?.cancel()
             finish()
@@ -94,11 +94,6 @@ class ChannelPlannerActivity : AppCompatActivity() {
 
     private fun share() {
         if (lastReport.isBlank()) return
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "WispEaze channel recommendations")
-            putExtra(Intent.EXTRA_TEXT, lastReport)
-        }
-        startActivity(Intent.createChooser(intent, "Share channel plan"))
+        TestResultExport.shareText(this, "Channel plan", lastReport)
     }
 }

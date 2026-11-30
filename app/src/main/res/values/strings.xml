@@ -236,4 +236,18 @@
     <string name="trace_status_label">Status</string>
     <string name="trace_hops_label">Hops</string>
     <string name="trace_start">Start traceroute</string>
+
+    <!-- Channel planner, DNS lookup, Check LOS headers -->
+    <string name="channel_plan_eyebrow">RF · PLAN</string>
+    <string name="channel_plan_title">Channel planner</string>
+    <string name="channel_plan_sub">Scan nearby APs · cleanest channel per band</string>
+    <string name="channel_plan_scan">Scan &amp; recommend</string>
+    <string name="dns_eyebrow">RF · DNS</string>
+    <string name="dns_title">DNS lookup</string>
+    <string name="dns_sub">A / AAAA forward · PTR reverse</string>
+    <string name="dns_target_label">Host or IP</string>
+    <string name="dns_lookup">Lookup</string>
+    <string name="los_eyebrow">RF · LOS</string>
+    <string name="los_title">Check LOS</string>
+    <string name="los_sub">Estimating from your GPS · tap row for details</string>
 </resources>

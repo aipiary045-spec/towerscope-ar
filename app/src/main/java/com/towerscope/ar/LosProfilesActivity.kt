@@ -88,7 +88,8 @@ class LosProfilesActivity : AppCompatActivity() {
         viewModel = ViewModelProvider(this)[TowerScopeViewModel::class.java]
         intent.getStringExtra(TowerIntents.EXTRA_TOWER_ID)?.let { viewModel.selectTower(it) }
 
-        subtitle = findViewById(R.id.losRangeSubtitle)
+        // The live GPS/pin line is the shared header's subtitle slot; nothing else renders it.
+        subtitle = findViewById(R.id.headerSubtitle)
         status = findViewById(R.id.losRangeStatus)
         list = findViewById(R.id.losRangeList)
         frequencyLabel = findViewById(R.id.losFrequencyLabel)
