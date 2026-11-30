@@ -27,6 +27,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_metric_card"
+            android:clickable="true"
+            android:importantForAccessibility="no"
             android:orientation="vertical"
             android:padding="12dp">
 
@@ -90,6 +92,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:background="@drawable/bg_metric_card"
+            android:clickable="true"
+            android:importantForAccessibility="no"
             android:orientation="vertical"
             android:paddingHorizontal="14dp"
             android:paddingTop="10dp"
