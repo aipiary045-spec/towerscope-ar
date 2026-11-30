@@ -58,7 +58,7 @@ class BandwidthMonitorActivity : AppCompatActivity() {
     private fun startMonitor() {
         logLines.clear()
         logView.text = "—"
-        toggleButton.text = "Stop"
+        toggleButton.text = getString(R.string.bandwidth_stop)
         statusLabel.text = "Sampling…"
         job = lifecycleScope.launch {
             BandwidthMonitor.stream(1_000L)
@@ -73,7 +73,7 @@ class BandwidthMonitorActivity : AppCompatActivity() {
     private fun stopMonitor() {
         job?.cancel()
         job = null
-        toggleButton.text = "Start monitor"
+        toggleButton.text = getString(R.string.bandwidth_start)
         if (statusLabel.text.toString().startsWith("Live") ||
             statusLabel.text.toString().startsWith("Sampling")
         ) {

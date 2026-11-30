@@ -250,4 +250,28 @@
     <string name="los_eyebrow">RF · LOS</string>
     <string name="los_title">Check LOS</string>
     <string name="los_sub">Estimating from your GPS · tap row for details</string>
+
+    <!-- Bandwidth monitor, Network sites headers -->
+    <string name="bandwidth_eyebrow">RF · THROUGHPUT</string>
+    <string name="bandwidth_title">Bandwidth</string>
+    <string name="bandwidth_sub">Live RX/TX · overall · Wi‑Fi · mobile</string>
+    <string name="bandwidth_overall_label">Overall</string>
+    <string name="bandwidth_wifi_label">Wi‑Fi</string>
+    <string name="bandwidth_mobile_label">Mobile</string>
+    <string name="bandwidth_pair_empty">↓ —    ↑ —</string>
+    <string name="bandwidth_note">LAN per-client traffic needs router SNMP/API — this view is this device only.</string>
+    <string name="bandwidth_start">Start monitor</string>
+    <string name="bandwidth_stop">Stop</string>
+    <string name="data_menu_eyebrow">DATA · SITES</string>
+    <string name="data_menu_title">Network sites</string>
+    <string name="data_menu_sub">Import KML, KMZ, or CSV site files</string>
+    <string name="data_menu_status_empty">No sites loaded</string>
+    <string name="data_menu_status_loaded">Loaded %1$d sites</string>
+    <string name="data_menu_status_loaded_source">Loaded %1$d sites\nSource: %2$s</string>
+    <string name="data_menu_import">Import KML / KMZ / CSV</string>
+    <string name="data_menu_share_template">Share CSV template</string>
+    <string name="data_menu_share_subject">TowerScope CSV site template</string>
+    <string name="data_menu_csv_hint">Headers: name, latitude, longitude, height_agl (optional). Aliases like site, lat, lng, agl also work.</string>
+    <string name="data_menu_clear">Clear saved data</string>
+    <string name="data_menu_done">Done</string>
 </resources>

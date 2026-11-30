@@ -122,6 +122,18 @@ class ScreenHeaderTest {
             title = R.string.los_title,
             subtitle = R.string.los_sub
         ),
+        Screen(
+            layout = R.layout.activity_bandwidth,
+            eyebrow = R.string.bandwidth_eyebrow,
+            title = R.string.bandwidth_title,
+            subtitle = R.string.bandwidth_sub
+        ),
+        Screen(
+            layout = R.layout.activity_data_menu,
+            eyebrow = R.string.data_menu_eyebrow,
+            title = R.string.data_menu_title,
+            subtitle = R.string.data_menu_sub
+        )
     )
 
     private fun inflate(layout: Int): View = LayoutInflater.from(context).inflate(layout, null)

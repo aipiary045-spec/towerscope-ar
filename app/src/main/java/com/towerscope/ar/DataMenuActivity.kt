@@ -69,9 +69,13 @@ class DataMenuActivity : AppCompatActivity() {
                 viewModel.uiState.collect { state ->
                     val source = state.sourceName
                     sourceStatus.text = when {
-                        state.towers.isEmpty() -> "No sites loaded"
-                        source != null -> "Loaded ${state.towers.size} sites\nSource: $source"
-                        else -> "Loaded ${state.towers.size} sites"
+                        state.towers.isEmpty() -> getString(R.string.data_menu_status_empty)
+                        source != null -> getString(
+                            R.string.data_menu_status_loaded_source,
+                            state.towers.size,
+                            source
+                        )
+                        else -> getString(R.string.data_menu_status_loaded, state.towers.size)
                     }
                     val message = state.errorMessage
                         ?: state.statusMessage?.takeIf {
@@ -93,9 +97,9 @@ class DataMenuActivity : AppCompatActivity() {
     private fun shareCsvTemplate() {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "WispEaze CSV site template")
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.data_menu_share_subject))
             putExtra(Intent.EXTRA_TEXT, CsvTowerParser.templateCsv())
         }
-        startActivity(Intent.createChooser(intent, "Share CSV template"))
+        startActivity(Intent.createChooser(intent, getString(R.string.data_menu_share_template)))
     }
 }
