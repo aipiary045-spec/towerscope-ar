@@ -133,6 +133,14 @@ class ScreenHeaderTest {
             eyebrow = R.string.data_menu_eyebrow,
             title = R.string.data_menu_title,
             subtitle = R.string.data_menu_sub
+        ),
+        // The map floats this header above the viewport and uses its action for range.
+        Screen(
+            layout = R.layout.activity_map,
+            eyebrow = R.string.map_eyebrow,
+            title = R.string.map_title,
+            subtitle = R.string.map_sub,
+            action = R.string.map_range_nearby
         )
     )
 

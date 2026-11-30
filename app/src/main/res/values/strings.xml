@@ -55,6 +55,10 @@
     <string name="nav_network">RF</string>
     <string name="nav_install">AIM</string>
     <string name="nav_settings">CFG</string>
+    <string name="map_eyebrow">FIELD · MAP</string>
+    <string name="map_title">Locate</string>
+    <string name="map_sub">Satellite map · pick your install site</string>
+    <string name="map_sites_label">Nearby sites</string>
     <string name="map_range_nearby">Nearby only</string>
     <string name="map_range_all">Show all sites</string>
     <string name="location_mode_label">CHECK FROM</string>

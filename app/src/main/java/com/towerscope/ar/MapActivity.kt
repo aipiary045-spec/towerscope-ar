@@ -99,7 +99,7 @@ class MapActivity : AppCompatActivity() {
         focusLabel = findViewById(R.id.mapFocusLabel)
         metaLabel = findViewById(R.id.mapMetaLabel)
         towerChips = findViewById(R.id.mapTowerChips)
-        rangeToggle = findViewById(R.id.mapRangeToggle)
+        rangeToggle = findViewById<com.towerscope.ar.ui.ScreenHeaderView>(R.id.screenHeader).action
         locationSourceChip = LocationSourceChip(
             chip = findViewById(R.id.mapLocationChip),
             fragmentManager = supportFragmentManager,

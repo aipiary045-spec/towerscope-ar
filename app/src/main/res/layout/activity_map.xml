@@ -1,211 +1,207 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/mapRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_navy">
 
+    <!-- Full-bleed map: the chrome floats over it so none of the viewport is lost. -->
     <org.osmdroid.views.MapView
         android:id="@+id/mapView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:background="@color/bg_deep"
         android:clickable="true"
-        android:focusable="true"
-        app:layout_constraintBottom_toTopOf="@id/mapBottomPanel"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/mapTopChrome" />
+        android:focusable="true" />
 
     <LinearLayout
-        android:id="@+id/mapTopChrome"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_hud_panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingHorizontal="14dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/source_sans3_semibold"
-            android:letterSpacing="0.01"
-            android:text="Locate"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/screen_title"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/mapFocusLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:ellipsize="end"
-            android:fontFamily="@font/source_sans3_semibold"
-            android:maxLines="2"
-            android:text="Waiting for GPS…"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/mapMetaLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="monospace"
-            android:text="—"
-            android:textColor="@color/accent_teal"
-            android:textSize="13sp" />
+        android:paddingHorizontal="12dp"
+        android:paddingTop="10dp">
 
         <LinearLayout
+            android:id="@+id/mapTopChrome"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:background="@drawable/bg_metric_card"
+            android:orientation="vertical"
+            android:padding="12dp">
 
-            <include
-                android:id="@+id/mapLocationChip"
-                layout="@layout/include_location_source_chip"
-                android:layout_width="0dp"
+            <com.towerscope.ar.ui.ScreenHeaderView
+                android:id="@+id/screenHeader"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1" />
+                app:headerAction="@string/map_range_nearby"
+                app:headerEyebrow="@string/map_eyebrow"
+                app:headerSubtitle="@string/map_sub"
+                app:headerTitle="@string/map_title" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/mapRangeToggle"
-                style="@style/Widget.TowerScope.Button.Ghost"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="12dp"
-                android:text="@string/map_range_nearby"
-                android:textSize="12sp" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:clipToPadding="false"
+                android:scrollbars="none">
+
+                <include
+                    android:id="@+id/mapLocationChip"
+                    layout="@layout/include_location_source_chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/mapFocusLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/source_sans3_semibold"
+                android:maxLines="1"
+                android:text="Waiting for GPS…"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/mapMetaLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/data_mono"
+                android:maxLines="1"
+                android:text="—"
+                android:textColor="@color/accent_teal"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Empty band: the map underneath takes taps and drags here. -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:id="@+id/mapBottomPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_metric_card"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/source_sans3_semibold"
+                android:letterSpacing="0.12"
+                android:text="@string/map_sites_label"
+                android:textAllCaps="true"
+                android:textColor="@color/text_dim"
+                android:textSize="11sp" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:clipToPadding="false"
+                android:paddingEnd="4dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/mapTowerChips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mapHomeButton"
+                    style="@style/Widget.TowerScope.Button.Ghost"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:text="Home" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mapDetailsButton"
+                    style="@style/Widget.TowerScope.Button.Primary"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:text="Tower details" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Centred in the open band so it clears both cards and still fits. -->
     <LinearLayout
         android:id="@+id/mapFabColumn"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|end"
         android:layout_marginEnd="14dp"
-        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_metric_card"
         android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@id/mapBottomPanel"
-        app:layout_constraintEnd_toEndOf="parent">
+        android:padding="4dp">
 
         <ImageButton
             android:id="@+id/mapFitButton"
-            android:layout_width="@dimen/fab_size"
-            android:layout_height="@dimen/fab_size"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:background="@drawable/bg_settings_fab"
             android:contentDescription="Fit you and selected tower"
-            android:padding="14dp"
+            android:padding="11dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_fit_bounds"
             android:tint="@color/accent_yellow" />
 
         <ImageButton
             android:id="@+id/mapMyLocationButton"
-            android:layout_width="@dimen/fab_size"
-            android:layout_height="@dimen/fab_size"
-            android:layout_marginTop="10dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="4dp"
             android:background="@drawable/bg_settings_fab"
             android:contentDescription="Center on my location"
-            android:padding="14dp"
+            android:padding="11dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_my_location"
             android:tint="@color/accent_teal" />
 
         <ImageButton
             android:id="@+id/mapInstallButton"
-            android:layout_width="@dimen/fab_size"
-            android:layout_height="@dimen/fab_size"
-            android:layout_marginTop="10dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="4dp"
             android:background="@drawable/bg_settings_fab"
             android:contentDescription="Set install site at my GPS"
-            android:padding="14dp"
+            android:padding="11dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_install_pin"
             android:tint="@color/accent_yellow" />
 
         <ImageButton
             android:id="@+id/mapBasemapButton"
-            android:layout_width="@dimen/fab_size"
-            android:layout_height="@dimen/fab_size"
-            android:layout_marginTop="10dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="4dp"
             android:background="@drawable/bg_settings_fab"
             android:contentDescription="Switch satellite basemap"
-            android:padding="14dp"
+            android:padding="11dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_layers"
             android:tint="@color/text_primary" />
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/mapBottomPanel"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_hud_panel"
-        android:orientation="vertical"
-        android:paddingHorizontal="14dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/source_sans3_regular"
-            android:letterSpacing="0.06"
-            android:text="SITES"
-            android:textColor="@color/text_muted"
-            android:textSize="10sp" />
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/mapTowerChips"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal" />
-        </HorizontalScrollView>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/mapHomeButton"
-                style="@style/Widget.TowerScope.Button.Ghost"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:text="Home" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/mapDetailsButton"
-                style="@style/Widget.TowerScope.Button.Primary"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="Tower details" />
-        </LinearLayout>
-    </LinearLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>
