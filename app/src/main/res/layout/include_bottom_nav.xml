@@ -23,6 +23,7 @@
             android:background="@drawable/bg_nav_item_idle"
             android:clickable="true"
             android:focusable="true"
+            android:foreground="@drawable/fg_nav_press"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="4dp">
@@ -52,6 +53,7 @@
             android:background="@drawable/bg_nav_item_idle"
             android:clickable="true"
             android:focusable="true"
+            android:foreground="@drawable/fg_nav_press"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="4dp">
@@ -81,6 +83,7 @@
             android:background="@drawable/bg_nav_item_idle"
             android:clickable="true"
             android:focusable="true"
+            android:foreground="@drawable/fg_nav_press"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="4dp">
@@ -110,6 +113,7 @@
             android:background="@drawable/bg_nav_item_idle"
             android:clickable="true"
             android:focusable="true"
+            android:foreground="@drawable/fg_nav_press"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="4dp">
