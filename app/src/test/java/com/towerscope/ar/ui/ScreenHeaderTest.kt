@@ -88,6 +88,19 @@ class ScreenHeaderTest {
             eyebrow = R.string.diagnose_eyebrow,
             title = R.string.diagnose_title,
             subtitle = R.string.diagnose_sub
+        ),
+        Screen(
+            layout = R.layout.activity_speed_test,
+            eyebrow = R.string.speed_eyebrow,
+            title = R.string.speed_title,
+            subtitle = R.string.speed_sub,
+            action = R.string.tool_share
+        ),
+        Screen(
+            layout = R.layout.activity_traceroute,
+            eyebrow = R.string.trace_eyebrow,
+            title = R.string.trace_title,
+            subtitle = R.string.trace_sub
         )
     )
 

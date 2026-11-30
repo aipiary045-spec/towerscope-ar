@@ -215,4 +215,25 @@
     <string name="diagnose_verdict_label">Verdict</string>
     <string name="diagnose_verdict_idle">Enter a host and run Path Doctor</string>
     <string name="diagnose_layers_label">Layers</string>
+
+    <!-- Speed test and traceroute -->
+    <string name="speed_eyebrow">RF · SPEED</string>
+    <string name="speed_title">Speed test</string>
+    <string name="speed_sub">Multi‑server · 4 streams · bufferbloat</string>
+    <string name="speed_metric_down">Down</string>
+    <string name="speed_metric_up">Up</string>
+    <string name="speed_metric_latency">Latency</string>
+    <string name="speed_metric_jitter">Jitter</string>
+    <string name="speed_metric_bufferbloat">Bufferbloat</string>
+    <string name="speed_run_test">Run speed test</string>
+    <string name="speed_include_bufferbloat">Also check bufferbloat under load</string>
+    <string name="speed_bufferbloat_waiting">Waiting for a speed run</string>
+    <string name="speed_bufferbloat_hint">Runs after the speed test and adds about 15 s</string>
+    <string name="trace_eyebrow">RF · TRACE</string>
+    <string name="trace_title">Traceroute</string>
+    <string name="trace_sub">Hop‑by‑hop ICMP TTL · no root</string>
+    <string name="trace_target_label">Target</string>
+    <string name="trace_status_label">Status</string>
+    <string name="trace_hops_label">Hops</string>
+    <string name="trace_start">Start traceroute</string>
 </resources>
