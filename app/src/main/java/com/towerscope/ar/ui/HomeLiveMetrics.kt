@@ -1,6 +1,7 @@
 package com.towerscope.ar.ui
 
 import android.content.Context
+import android.os.SystemClock
 import android.view.View
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -23,6 +24,17 @@ object HomeLiveMetrics {
 
     private const val PING_HOST = "1.1.1.1"
     private const val PING_TIMEOUT_MS = 1_200
+
+    /**
+     * A probe launches a process and waits on the network, so the tile keeps the
+     * last answer for a while instead of paying for one on every dashboard tick.
+     * A failed probe is retried sooner so a recovered link shows up quickly.
+     */
+    private const val PING_FRESH_MS = 15_000L
+    private const val PING_RETRY_MS = 5_000L
+
+    private var lastPingAtMs: Long? = null
+    private var lastPingMs: Double? = null
 
     data class MetricViews(
         val label: TextView,
@@ -47,13 +59,26 @@ object HomeLiveMetrics {
         speed: MetricViews
     ) {
         bindWifi(context, wifiMonitor, wifiMonitor.currentLink(), wifi)
-        val latency = withContext(Dispatchers.IO) { PingMonitor.icmpProbe(PING_HOST, PING_TIMEOUT_MS) }
-        bindInternet(context, latency, internet)
+        bindInternet(context, latestLatency(), internet)
         val snapshot = NetworkSession.lastSpeedSnapshot(context)
         val connection = withContext(Dispatchers.IO) {
             ConnectionSnapshotCollector.collect(context, fetchPublicIp = false)
         }
         bindSpeed(context, snapshot, speed, connection)
+    }
+
+    private suspend fun latestLatency(): Double? {
+        val lastAt = lastPingAtMs
+        val freshMs = if (lastPingMs != null) PING_FRESH_MS else PING_RETRY_MS
+        if (lastAt != null && SystemClock.elapsedRealtime() - lastAt < freshMs) {
+            return lastPingMs
+        }
+        val probed = withContext(Dispatchers.IO) {
+            PingMonitor.icmpProbe(PING_HOST, PING_TIMEOUT_MS)
+        }
+        lastPingAtMs = SystemClock.elapsedRealtime()
+        lastPingMs = probed
+        return probed
     }
 
     private fun bindWifi(
