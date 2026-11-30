@@ -85,7 +85,7 @@ class LanScannerActivity : AppCompatActivity() {
             adapter = resultsAdapter
             itemAnimator = null
         }
-        findViewById<MaterialButton>(R.id.lanShareButton).setOnClickListener { share() }
+        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
 
         setPortMode(false)
 

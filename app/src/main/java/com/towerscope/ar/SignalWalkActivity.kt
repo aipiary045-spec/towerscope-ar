@@ -63,7 +63,7 @@ class SignalWalkActivity : AppCompatActivity() {
         statusView = findViewById(R.id.signalWalkStatus)
         resultView = findViewById(R.id.signalWalkResult)
         toggleButton = findViewById(R.id.signalWalkToggleButton)
-        findViewById<MaterialButton>(R.id.signalWalkShareButton).setOnClickListener { share() }
+        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
 
         toggleButton.setOnClickListener { toggleRecording() }
         resultView.text = getString(

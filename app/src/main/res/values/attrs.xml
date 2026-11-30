@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <declare-styleable name="ScreenHeaderView">
+        <attr name="headerEyebrow" format="string" />
+        <attr name="headerTitle" format="string" />
+        <attr name="headerSubtitle" format="string" />
+        <!-- Optional ghost button label; the button stays gone when this is unset. -->
+        <attr name="headerAction" format="string" />
+    </declare-styleable>
+</resources>

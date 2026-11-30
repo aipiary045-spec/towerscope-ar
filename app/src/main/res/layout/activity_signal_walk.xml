@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/signalWalkRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -17,58 +18,14 @@
         android:paddingTop="14dp"
         android:paddingBottom="12dp">
 
-        <LinearLayout
+        <com.towerscope.ar.ui.ScreenHeaderView
+            android:id="@+id/screenHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/stamp_semibold"
-                    android:letterSpacing="0.22"
-                    android:text="@string/signal_walk_eyebrow"
-                    android:textColor="@color/accent_yellow"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/stamp_semibold"
-                    android:letterSpacing="0.05"
-                    android:text="@string/signal_walk_title"
-                    android:textAllCaps="true"
-                    android:textColor="@color/text_primary"
-                    android:textSize="26sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/stamp_regular"
-                    android:text="@string/signal_walk_sub"
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/signalWalkShareButton"
-                style="@style/Widget.TowerScope.Button.Ghost"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="8dp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="12dp"
-                android:text="@string/tool_share"
-                android:textSize="11sp" />
-        </LinearLayout>
+            app:headerAction="@string/tool_share"
+            app:headerEyebrow="@string/signal_walk_eyebrow"
+            app:headerSubtitle="@string/signal_walk_sub"
+            app:headerTitle="@string/signal_walk_title" />
 
         <TextView
             android:id="@+id/signalWalkStatus"

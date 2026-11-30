@@ -39,7 +39,7 @@ class ConnectionSnapshotActivity : AppCompatActivity() {
         gatewayValue = findViewById(R.id.connectionGatewayValue)
 
         findViewById<MaterialButton>(R.id.connectionRefreshButton).setOnClickListener { refresh() }
-        findViewById<MaterialButton>(R.id.connectionShareButton).setOnClickListener { share() }
+        findViewById<MaterialButton>(R.id.headerAction).setOnClickListener { share() }
         refresh()
     }
 
