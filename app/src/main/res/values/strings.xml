@@ -47,6 +47,8 @@
     <string name="home_wifi_not_connected">Not on Wi‑Fi</string>
     <string name="home_wifi_channel">Ch %1$d · %2$s</string>
     <string name="home_site_row_meta">%1$s · %2$s</string>
+    <string name="hub_section_field_checks">Field checks</string>
+    <string name="hub_section_site_work">Site work</string>
     <string name="hub_preview_wifi_off">Wi‑Fi off</string>
     <string name="hub_preview_ping_failed">No reply</string>
     <string name="hub_preview_ping_to">to %1$s</string>

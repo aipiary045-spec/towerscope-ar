@@ -7,32 +7,29 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="72dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="12dp"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="14dp">
 
-    <TextView
-        android:id="@+id/hubToolIndex"
-        android:layout_width="36dp"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/data_mono"
-        android:text="01"
-        android:textColor="@color/accent_yellow"
-        android:textSize="16sp" />
+    <FrameLayout
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_icon_well">
 
-    <ImageView
-        android:id="@+id/hubToolIcon"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
-        android:layout_marginEnd="10dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_wifi_signal"
-        android:tint="@color/text_muted" />
+        <ImageView
+            android:id="@+id/hubToolIcon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_wifi_signal" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -40,10 +37,7 @@
             android:id="@+id/hubToolTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/stamp_semibold"
-            android:letterSpacing="0.08"
-            android:text="Tool"
-            android:textAllCaps="true"
+            android:fontFamily="@font/source_sans3_semibold"
             android:textColor="@color/text_primary"
             android:textSize="16sp" />
 
@@ -53,10 +47,17 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
-            android:fontFamily="@font/stamp_regular"
-            android:maxLines="1"
-            android:text="Subtitle"
+            android:fontFamily="@font/source_sans3_regular"
+            android:maxLines="2"
             android:textColor="@color/text_muted"
             android:textSize="12sp" />
     </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/source_sans3_regular"
+        android:text="›"
+        android:textColor="@color/text_dim"
+        android:textSize="22sp" />
 </LinearLayout>

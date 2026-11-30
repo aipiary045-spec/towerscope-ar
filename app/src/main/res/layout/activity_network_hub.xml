@@ -16,6 +16,7 @@
         android:orientation="vertical">
 
         <ScrollView
+            android:id="@+id/networkHubScroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -42,11 +43,16 @@
                     app:headerTitleSpacing="0.08" />
 
                 <include
+                    android:id="@+id/hubSectionChecks"
+                    layout="@layout/include_hub_section_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <include
                     android:id="@+id/hubWifiRow"
                     layout="@layout/item_hub_tool_row"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp" />
+                    android:layout_height="wrap_content" />
 
                 <include
                     android:id="@+id/hubChannelRow"

@@ -43,11 +43,16 @@
                     app:headerTitleSpacing="0.08" />
 
                 <include
+                    android:id="@+id/hubSectionSiteWork"
+                    layout="@layout/include_hub_section_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <include
                     android:id="@+id/hubCompassRow"
                     layout="@layout/item_hub_tool_row"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp" />
+                    android:layout_height="wrap_content" />
 
                 <include
                     android:id="@+id/hubLocateRow"

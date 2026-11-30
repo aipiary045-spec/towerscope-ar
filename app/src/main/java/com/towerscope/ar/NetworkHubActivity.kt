@@ -23,9 +23,10 @@ class NetworkHubActivity : AppCompatActivity() {
         )
         BottomNav.bind(this, BottomNavTab.NETWORK)
 
+        findViewById<TextView>(R.id.hubSectionChecks).setText(R.string.hub_section_field_checks)
+
         bindTile(
             rowId = R.id.hubWifiRow,
-            index = "01",
             icon = R.drawable.ic_wifi_signal,
             title = R.string.home_job_wifi,
             subtitle = R.string.home_job_wifi_sub
@@ -33,7 +34,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubChannelRow,
-            index = "02",
             icon = R.drawable.ic_layers,
             title = R.string.home_job_channel_plan,
             subtitle = R.string.home_job_channel_plan_sub
@@ -41,7 +41,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubSpeedRow,
-            index = "03",
             icon = R.drawable.ic_speed_test,
             title = R.string.home_job_speed,
             subtitle = R.string.home_job_speed_sub
@@ -49,7 +48,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubPingRow,
-            index = "04",
             icon = R.drawable.ic_ping_graph,
             title = R.string.home_job_ping,
             subtitle = R.string.home_job_ping_sub
@@ -57,7 +55,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubLanRow,
-            index = "05",
             icon = R.drawable.ic_subnet_scan,
             title = R.string.home_job_lan_scan,
             subtitle = R.string.home_job_lan_scan_sub
@@ -65,7 +62,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubDnsRow,
-            index = "06",
             icon = R.drawable.ic_dns_lookup,
             title = R.string.home_job_dns,
             subtitle = R.string.home_job_dns_sub
@@ -73,7 +69,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubTraceRow,
-            index = "07",
             icon = R.drawable.ic_traceroute,
             title = R.string.home_job_traceroute,
             subtitle = R.string.home_job_traceroute_sub
@@ -81,7 +76,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubBandwidthRow,
-            index = "08",
             icon = R.drawable.ic_bandwidth,
             title = R.string.home_job_bandwidth,
             subtitle = R.string.home_job_bandwidth_sub
@@ -89,7 +83,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubDiagnoseRow,
-            index = "09",
             icon = R.drawable.ic_network_diagnose,
             title = R.string.home_job_diagnose,
             subtitle = R.string.home_job_diagnose_sub
@@ -97,7 +90,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubSnapshotRow,
-            index = "10",
             icon = R.drawable.ic_network_diagnose,
             title = R.string.home_job_snapshot,
             subtitle = R.string.home_job_snapshot_sub
@@ -105,7 +97,6 @@ class NetworkHubActivity : AppCompatActivity() {
 
         bindTile(
             rowId = R.id.hubWalkRow,
-            index = "11",
             icon = R.drawable.ic_wifi_signal,
             title = R.string.home_job_signal_walk,
             subtitle = R.string.home_job_signal_walk_sub
@@ -114,14 +105,12 @@ class NetworkHubActivity : AppCompatActivity() {
 
     private fun bindTile(
         rowId: Int,
-        index: String,
         icon: Int,
         title: Int,
         subtitle: Int,
         onClick: () -> Unit
     ) {
         val row = findViewById<View>(rowId)
-        row.findViewById<TextView>(R.id.hubToolIndex).text = index
         row.findViewById<ImageView>(R.id.hubToolIcon).setImageResource(icon)
         row.findViewById<TextView>(R.id.hubToolTitle).setText(title)
         row.findViewById<TextView>(R.id.hubToolSubtitle).setText(subtitle)
