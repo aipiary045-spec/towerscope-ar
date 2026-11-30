@@ -8,7 +8,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_topo_screen"
+        android:background="@drawable/bg_hud_panel"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/screen_padding"
         android:paddingTop="14dp"
@@ -19,16 +19,16 @@
             android:layout_height="4dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/bg_sheet_handle" />
+            android:background="@drawable/bg_location_chip" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/stamp_semibold"
-            android:letterSpacing="0.12"
-            android:text="CFG"
-            android:textColor="@color/accent_yellow"
-            android:textSize="@dimen/screen_title" />
+            android:fontFamily="@font/source_sans3_semibold"
+            android:text="Settings"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/screen_title"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/settingsStatus"
@@ -39,12 +39,13 @@
             android:textSize="12sp"
             android:visibility="gone" />
 
+
         <!-- Appearance -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:background="@drawable/bg_settings_section"
+            android:background="@drawable/bg_metric_card"
             android:orientation="vertical">
 
             <LinearLayout
@@ -139,7 +140,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_settings_section"
+            android:background="@drawable/bg_metric_card"
             android:orientation="vertical">
 
             <LinearLayout
@@ -218,7 +219,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_settings_section"
+            android:background="@drawable/bg_metric_card"
             android:orientation="vertical">
 
             <LinearLayout
@@ -342,7 +343,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_settings_section"
+            android:background="@drawable/bg_metric_card"
             android:orientation="vertical">
 
             <LinearLayout
@@ -425,7 +426,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Move the phone in a figure-8 away from metal. Heading uses fused + magnetometer, tilt-aware aiming, and true-north declination from GPS."
+                    android:text="Figure-8 away from metal, then calibrate with the sun or focus tower on the compass screen."
                     android:textColor="@color/text_muted"
                     android:textSize="11sp" />
 
@@ -482,7 +483,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_settings_section"
+            android:background="@drawable/bg_metric_card"
             android:orientation="vertical">
 
             <LinearLayout
@@ -656,7 +657,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_settings_section"
+            android:background="@drawable/bg_metric_card"
             android:orientation="vertical">
 
             <LinearLayout
