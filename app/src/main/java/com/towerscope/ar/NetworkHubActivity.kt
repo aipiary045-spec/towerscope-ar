@@ -7,11 +7,22 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.towerscope.ar.network.WifiMonitor
 import com.towerscope.ar.ui.BottomNav
 import com.towerscope.ar.ui.BottomNavTab
+import com.towerscope.ar.ui.HubPreviews
+import com.towerscope.ar.ui.SwipeRefreshHelper
 import com.towerscope.ar.ui.SystemBars
+import kotlinx.coroutines.launch
 
 class NetworkHubActivity : AppCompatActivity() {
+
+    private lateinit var connectionPreview: HubPreviews.PreviewViews
+    private lateinit var wifiPreview: HubPreviews.PreviewViews
+    private lateinit var internetPreview: HubPreviews.PreviewViews
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,7 +34,13 @@ class NetworkHubActivity : AppCompatActivity() {
         )
         BottomNav.bind(this, BottomNavTab.NETWORK)
 
+        findViewById<TextView>(R.id.hubSectionLive).setText(R.string.hub_section_live)
         findViewById<TextView>(R.id.hubSectionChecks).setText(R.string.hub_section_field_checks)
+
+        val root = findViewById<View>(R.id.networkHubRoot)
+        connectionPreview = HubPreviews.views(root, R.id.hubConnectionPreview)
+        wifiPreview = HubPreviews.views(root, R.id.hubWifiPreview)
+        internetPreview = HubPreviews.views(root, R.id.hubInternetPreview)
 
         bindTile(
             rowId = R.id.hubWifiRow,
@@ -101,6 +118,34 @@ class NetworkHubActivity : AppCompatActivity() {
             title = R.string.home_job_signal_walk,
             subtitle = R.string.home_job_signal_walk_sub
         ) { startActivity(Intent(this, SignalWalkActivity::class.java)) }
+
+        // A pull is the explicit ask for fresh data, so it rescans and probes.
+        SwipeRefreshHelper.bind(
+            swipeRefresh = findViewById(R.id.networkHubSwipeRefresh),
+            scope = lifecycleScope
+        ) { refreshPreviews(probeInternet = true, rescanWifi = true) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Opening the hub stays cheap: cached scan, no ping.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                refreshPreviews(probeInternet = false, rescanWifi = false)
+            }
+        }
+    }
+
+    private suspend fun refreshPreviews(probeInternet: Boolean, rescanWifi: Boolean) {
+        HubPreviews.refresh(
+            context = this,
+            wifiMonitor = WifiMonitor(this),
+            connection = connectionPreview,
+            wifi = wifiPreview,
+            internet = internetPreview,
+            probeInternet = probeInternet,
+            rescanWifi = rescanWifi
+        )
     }
 
     private fun bindTile(
