@@ -3,9 +3,8 @@
     android:id="@+id/lanNoteText"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_field_card"
-    android:fontFamily="@font/stamp_regular"
-    android:padding="@dimen/card_padding"
-    android:text="No open ports found"
+    android:background="@drawable/bg_metric_tile"
+    android:fontFamily="@font/source_sans3_regular"
+    android:padding="@dimen/card_padding_lg"
     android:textColor="@color/text_muted"
-    android:textSize="12sp" />
+    android:textSize="13sp" />

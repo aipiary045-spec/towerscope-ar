@@ -3,17 +3,17 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/item_gap"
-    android:background="@drawable/bg_metric_tile"
+    android:background="@drawable/bg_metric_card"
     android:gravity="center_vertical"
-    android:minHeight="60dp"
+    android:minHeight="64dp"
     android:orientation="horizontal"
     android:paddingHorizontal="14dp"
-    android:paddingVertical="10dp">
+    android:paddingVertical="12dp">
 
     <FrameLayout
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:background="@drawable/bg_quality_chip">
+        android:background="@drawable/bg_icon_well">
 
         <TextView
             android:id="@+id/diagnoseLayerStatus"
@@ -57,7 +57,7 @@
         android:id="@+id/diagnoseLayerLatency"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/data_mono"
+        android:fontFamily="@font/source_sans3_semibold"
         android:text=""
         android:textColor="@color/accent_teal"
         android:textSize="13sp" />

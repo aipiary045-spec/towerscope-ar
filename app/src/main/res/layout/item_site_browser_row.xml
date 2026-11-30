@@ -3,12 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/item_gap"
-    android:background="@drawable/bg_nav_tile"
-    android:clickable="true"
-    android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
+    android:background="@drawable/bg_metric_card"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,26 +19,25 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="@font/stamp_semibold"
-            android:letterSpacing="0.04"
+            android:fontFamily="@font/source_sans3_semibold"
             android:maxLines="1"
-            android:text="Site name"
             android:textColor="@color/text_primary"
-            android:textSize="15sp" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/siteRowRangeBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:background="@drawable/bg_hud_chip"
-            android:fontFamily="@font/stamp_semibold"
-            android:letterSpacing="0.12"
-            android:paddingHorizontal="7dp"
-            android:paddingVertical="3dp"
+            android:background="@drawable/bg_pill_clear"
+            android:fontFamily="@font/source_sans3_semibold"
+            android:letterSpacing="0.06"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
             android:text="@string/site_browser_in_range"
-            android:textColor="@color/accent_teal"
-            android:textSize="9sp" />
+            android:textColor="@color/status_clear"
+            android:textSize="10sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView
@@ -49,73 +45,58 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:fontFamily="@font/data_mono"
-        android:lineSpacingExtra="2dp"
-        android:maxLines="3"
-        android:text="—"
+        android:fontFamily="@font/source_sans3_regular"
         android:textColor="@color/text_muted"
-        android:textSize="11sp" />
+        android:textSize="12sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/siteRowDetailsButton"
             style="@style/Widget.TowerScope.Button.Ghost"
             android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginEnd="3dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="4dp"
+            android:minHeight="40dp"
             android:text="@string/site_browser_details"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/siteRowAimButton"
             style="@style/Widget.TowerScope.Button.Ghost"
             android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginHorizontal="3dp"
+            android:layout_height="40dp"
+            android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="4dp"
+            android:minHeight="40dp"
             android:text="@string/site_browser_aim"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/siteRowMapButton"
             style="@style/Widget.TowerScope.Button.Ghost"
             android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginHorizontal="3dp"
+            android:layout_height="40dp"
+            android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="4dp"
+            android:minHeight="40dp"
             android:text="@string/site_browser_map"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/siteRowLosButton"
             style="@style/Widget.TowerScope.Button.Ghost"
             android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
             android:layout_weight="1"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="4dp"
+            android:minHeight="40dp"
             android:text="@string/site_browser_los"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 </LinearLayout>
