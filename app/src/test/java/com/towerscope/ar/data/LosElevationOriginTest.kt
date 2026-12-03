@@ -4,6 +4,7 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LosElevationSourceLabelTest {
@@ -11,7 +12,8 @@ class LosElevationSourceLabelTest {
     private fun label(
         origin: LosElevationOrigin,
         lidarCoverageFraction: Double = 0.0,
-        note: String? = null
+        note: String? = null,
+        canopy: Boolean = false
     ): String = LosProfileBuilder.build(
         towerId = "t1",
         towerName = "Tower",
@@ -23,7 +25,8 @@ class LosElevationSourceLabelTest {
         towerTipElevationMeters = 160.0,
         lidarCoverageFraction = lidarCoverageFraction,
         elevationOrigin = origin,
-        elevationFallbackNote = note
+        elevationFallbackNote = note,
+        canopyHeightsUsed = canopy
     ).elevationSourceLabel
 
     @Test
@@ -51,12 +54,12 @@ class LosElevationSourceLabelTest {
     @Test
     fun fallbackCarriesTheReason() {
         assertEquals(
-            "on-device DEM · service unreachable",
-            label(LosElevationOrigin.DEVICE_DEM, note = "service unreachable")
+            "on-device DEM · LiDAR service unreachable",
+            label(LosElevationOrigin.DEVICE_DEM, note = "LiDAR service unreachable")
         )
         assertEquals(
-            "on-device DEM · service error HTTP 503",
-            label(LosElevationOrigin.DEVICE_DEM, note = "service error HTTP 503")
+            "on-device DEM · LiDAR service error HTTP 503",
+            label(LosElevationOrigin.DEVICE_DEM, note = "LiDAR service error HTTP 503")
         )
     }
 
@@ -64,13 +67,28 @@ class LosElevationSourceLabelTest {
     fun fallbackWithoutReasonIsStillExplicit() {
         assertEquals("on-device DEM", label(LosElevationOrigin.DEVICE_DEM))
     }
+    @Test
+    fun onDeviceProfilesWithCanopySaySo() {
+        assertEquals(
+            "on-device DEM + canopy · LiDAR service unreachable",
+            label(
+                LosElevationOrigin.DEVICE_DEM,
+                note = "LiDAR service unreachable",
+                canopy = true
+            )
+        )
+        assertEquals(
+            "on-device DEM + canopy",
+            label(LosElevationOrigin.DEVICE_DEM, canopy = true)
+        )
+    }
 
     @Test
     fun everyOriginProducesADistinctLabel() {
         val labels = setOf(
             label(LosElevationOrigin.LIDAR_SERVICE, 1.0),
             label(LosElevationOrigin.DEM_SERVICE),
-            label(LosElevationOrigin.DEVICE_DEM, note = "service unreachable")
+            label(LosElevationOrigin.DEVICE_DEM, note = "LiDAR service unreachable")
         )
         assertEquals(3, labels.size)
     }
@@ -81,11 +99,11 @@ class LosFallbackNoteTest {
     @Test
     fun connectionThatNeverAnsweredIsUnreachable() {
         assertEquals(
-            "service unreachable",
+            "LiDAR service unreachable",
             LosProfileService.fallbackNoteFor(UnknownHostException("towerscope-elevation.fly.dev"))
         )
         assertEquals(
-            "service unreachable",
+            "LiDAR service unreachable",
             LosProfileService.fallbackNoteFor(SocketTimeoutException("connect timed out"))
         )
     }
@@ -93,13 +111,13 @@ class LosFallbackNoteTest {
     @Test
     fun answeredErrorNamesTheStatus() {
         assertEquals(
-            "service error HTTP 503",
+            "LiDAR service error HTTP 503",
             LosProfileService.fallbackNoteFor(
                 LosElevationApiException("elevation index warming up", httpStatus = 503)
             )
         )
         assertEquals(
-            "service error HTTP 429",
+            "LiDAR service error HTTP 429",
             LosProfileService.fallbackNoteFor(
                 LosElevationApiException("rate limit exceeded", httpStatus = 429)
             )
@@ -109,7 +127,7 @@ class LosFallbackNoteTest {
     @Test
     fun unusablePayloadIsAnErrorWithoutAStatus() {
         assertEquals(
-            "service error",
+            "LiDAR service error",
             LosProfileService.fallbackNoteFor(
                 LosElevationApiException("Elevation API returned too few samples")
             )
@@ -119,8 +137,24 @@ class LosFallbackNoteTest {
     @Test
     fun unexpectedFailureIsNotCalledUnreachable() {
         assertEquals(
-            "service error",
+            "LiDAR service error",
             LosProfileService.fallbackNoteFor(IllegalStateException("boom"))
         )
+    }
+
+    @Test
+    fun everyNoteNamesTheLiDARServiceNotTheCanopy() {
+        val notes = listOf(
+            LosProfileService.fallbackNoteFor(UnknownHostException("no dns")),
+            LosProfileService.fallbackNoteFor(LosElevationApiException("down", httpStatus = 503)),
+            LosProfileService.fallbackNoteFor(LosElevationApiException("bad payload")),
+            LosProfileService.fallbackNoteFor(IllegalStateException("boom"))
+        )
+        notes.forEach { note ->
+            assertTrue(note, note.startsWith("LiDAR service"))
+            // Canopy lookups are independent of this service, so the note must
+            // never read as though the canopy fetch is what failed.
+            assertFalse(note.lowercase().contains("canopy"))
+        }
     }
 }

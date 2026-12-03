@@ -18,15 +18,25 @@ data class LosSample(
     /** Earth curvature bulge at this distance from the observer (meters). */
     val curvatureDropMeters: Double,
     /** LiDAR first-return vs bare-earth DEM. */
-    val source: ElevationSource = ElevationSource.DEM
+    val source: ElevationSource = ElevationSource.DEM,
+    /**
+     * Measured tree-canopy height at this point (metres), when the canopy tiles
+     * had data for it. Replaces the flat clutter allowance rather than adding
+     * to it; a measured 0 means bare ground.
+     */
+    val canopyHeightMeters: Double? = null
 ) {
     /**
      * Terrain height used on the flat chart.
-     * Clutter is added only for DEM samples (LiDAR already includes canopy).
+     * LiDAR already includes canopy; a DEM sample uses the measured canopy when
+     * available and falls back to the flat clutter allowance when it is not.
      */
     fun effectiveTerrainMeters(clutterHeightMeters: Double): Double {
-        val clutter = if (source == ElevationSource.DEM) clutterHeightMeters else 0.0
-        return groundElevationMeters + clutter + curvatureDropMeters
+        if (source == ElevationSource.LIDAR) {
+            return groundElevationMeters + curvatureDropMeters
+        }
+        val obstacle = canopyHeightMeters ?: clutterHeightMeters
+        return groundElevationMeters + obstacle + curvatureDropMeters
     }
 }
 
@@ -48,7 +58,9 @@ data class LosProfile(
     /** Whether the elevation service was reached to build this profile. */
     val elevationOrigin: LosElevationOrigin = LosElevationOrigin.DEVICE_DEM,
     /** Why the service was skipped, when [elevationOrigin] is [LosElevationOrigin.DEVICE_DEM]. */
-    val elevationFallbackNote: String? = null
+    val elevationFallbackNote: String? = null,
+    /** Whether measured canopy heights were applied to the on-device DEM samples. */
+    val canopyHeightsUsed: Boolean = false
 ) {
     /** One-line provenance label shared by every screen that shows a profile. */
     val elevationSourceLabel: String
@@ -63,9 +75,10 @@ data class LosProfile(
                 )
             }
             LosElevationOrigin.DEM_SERVICE -> "DEM · service"
-            LosElevationOrigin.DEVICE_DEM -> elevationFallbackNote
-                ?.let { "on-device DEM · $it" }
-                ?: "on-device DEM"
+            LosElevationOrigin.DEVICE_DEM -> {
+                val base = if (canopyHeightsUsed) "on-device DEM + canopy" else "on-device DEM"
+                elevationFallbackNote?.let { "$base · $it" } ?: base
+            }
         }
 
     fun losElevationAt(distanceMeters: Double): Double {
@@ -150,7 +163,8 @@ object LosProfileBuilder {
         towerTipElevationMeters: Double,
         lidarCoverageFraction: Double = 0.0,
         elevationOrigin: LosElevationOrigin = LosElevationOrigin.DEVICE_DEM,
-        elevationFallbackNote: String? = null
+        elevationFallbackNote: String? = null,
+        canopyHeightsUsed: Boolean = false
     ): LosProfile {
         val total = samples.lastOrNull()?.distanceMeters ?: 0.0
         return LosProfile(
@@ -162,7 +176,8 @@ object LosProfileBuilder {
             totalDistanceMeters = total,
             lidarCoverageFraction = lidarCoverageFraction,
             elevationOrigin = elevationOrigin,
-            elevationFallbackNote = elevationFallbackNote
+            elevationFallbackNote = elevationFallbackNote,
+            canopyHeightsUsed = canopyHeightsUsed
         )
     }
 

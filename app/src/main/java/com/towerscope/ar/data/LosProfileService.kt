@@ -10,7 +10,9 @@ import java.io.IOException
  */
 class LosProfileService(
     private val apiClient: LosElevationApiClient? = defaultApiClient(),
-    private val demService: DemElevationService = DemElevationService()
+    private val demService: DemElevationService = DemElevationService(),
+    /** Measured canopy heights for DEM samples; null disables the lookup. */
+    private val canopyService: CanopyHeightService? = CanopyHeightService()
 ) {
 
     suspend fun buildProfile(
@@ -36,7 +38,7 @@ class LosProfileService(
                     observerLon = observerLon,
                     eyeHeightAboveGroundMeters = eyeHeightAboveGroundMeters,
                     sampleCount = sampleCount,
-                    note = "service not configured"
+                    note = "LiDAR service not configured"
                 )
             }
         } catch (apiError: Exception) {
@@ -136,6 +138,11 @@ class LosProfileService(
             error("Elevation unavailable (configure LOS_ELEVATION_API_BASE_URL or check network)")
         }
         val filled = fillMissingElevations(elevations)
+        // Canopy is an improvement on the flat clutter allowance, never a reason
+        // to fail the profile: an offline tile simply leaves the value null.
+        val canopyHeights = canopyService
+            ?.let { service -> runCatching { service.heightsMeters(points) }.getOrNull() }
+            ?: emptyList()
         val samples = points.mapIndexed { index, point ->
             val distance = if (sampleCount <= 1) {
                 0.0
@@ -149,7 +156,8 @@ class LosProfileService(
                 longitude = point.longitude,
                 groundElevationMeters = filled[index],
                 curvatureDropMeters = GeoUtils.earthCurvatureDropMeters(distance),
-                source = ElevationSource.DEM
+                source = ElevationSource.DEM,
+                canopyHeightMeters = canopyHeights.getOrNull(index)
             )
         }
         val observerGround = samples.first().groundElevationMeters
@@ -168,7 +176,8 @@ class LosProfileService(
             towerTipElevationMeters = towerTip,
             lidarCoverageFraction = 0.0,
             elevationOrigin = LosElevationOrigin.DEVICE_DEM,
-            elevationFallbackNote = note
+            elevationFallbackNote = note,
+            canopyHeightsUsed = samples.any { it.canopyHeightMeters != null }
         )
     }
 
@@ -199,14 +208,18 @@ class LosProfileService(
 
     companion object {
         /**
-         * Why the service did not supply the profile, in words the field UI shows.
-         * A refused connection and a 500 both land here, so name which one it was.
+         * Why the LiDAR elevation service did not supply the profile, in words the
+         * field UI shows. A refused connection and a 500 both land here, so name
+         * which one it was. The label always says "LiDAR service" so the note is
+         * never mistaken for a failed canopy lookup — canopy comes from a separate,
+         * keyless bucket and keeps working when this service is down.
          */
         internal fun fallbackNoteFor(error: Exception): String = when (error) {
-            is IOException -> "service unreachable"
+            is IOException -> "LiDAR service unreachable"
             is LosElevationApiException ->
-                error.httpStatus?.let { "service error HTTP $it" } ?: "service error"
-            else -> "service error"
+                error.httpStatus?.let { "LiDAR service error HTTP $it" }
+                    ?: "LiDAR service error"
+            else -> "LiDAR service error"
         }
 
         fun defaultApiClient(): LosElevationApiClient? {
