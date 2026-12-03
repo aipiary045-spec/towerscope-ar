@@ -2,6 +2,7 @@ package com.towerscope.ar.data
 
 import com.towerscope.ar.BuildConfig
 import com.towerscope.ar.util.GeoUtils
+import java.io.IOException
 
 /**
  * Builds a LOS elevation profile via elevation API (LiDAR + DEM)
@@ -34,7 +35,8 @@ class LosProfileService(
                     observerLat = observerLat,
                     observerLon = observerLon,
                     eyeHeightAboveGroundMeters = eyeHeightAboveGroundMeters,
-                    sampleCount = sampleCount
+                    sampleCount = sampleCount,
+                    note = "service not configured"
                 )
             }
         } catch (apiError: Exception) {
@@ -45,7 +47,8 @@ class LosProfileService(
                     observerLat = observerLat,
                     observerLon = observerLon,
                     eyeHeightAboveGroundMeters = eyeHeightAboveGroundMeters,
-                    sampleCount = sampleCount
+                    sampleCount = sampleCount,
+                    note = fallbackNoteFor(apiError)
                 )
             }.getOrElse {
                 throw apiError
@@ -93,7 +96,17 @@ class LosProfileService(
             samples = samples,
             observerEyeElevationMeters = observerEye,
             towerTipElevationMeters = towerTip,
-            lidarCoverageFraction = api.lidarCoverageFraction
+            // Trust the service's coverage figure, but derive it from the samples if it omits it.
+            lidarCoverageFraction = if (api.lidarCoverageFraction > 0.0) {
+                api.lidarCoverageFraction
+            } else {
+                samples.count { it.source == ElevationSource.LIDAR }.toDouble() / samples.size
+            },
+            elevationOrigin = if (samples.any { it.source == ElevationSource.LIDAR }) {
+                LosElevationOrigin.LIDAR_SERVICE
+            } else {
+                LosElevationOrigin.DEM_SERVICE
+            }
         )
     }
 
@@ -102,7 +115,8 @@ class LosProfileService(
         observerLat: Double,
         observerLon: Double,
         eyeHeightAboveGroundMeters: Double,
-        sampleCount: Int
+        sampleCount: Int,
+        note: String
     ): LosProfile {
         val points = GeoUtils.sampleGeodesic(
             startLat = observerLat,
@@ -152,7 +166,9 @@ class LosProfileService(
             samples = samples,
             observerEyeElevationMeters = observerEye,
             towerTipElevationMeters = towerTip,
-            lidarCoverageFraction = 0.0
+            lidarCoverageFraction = 0.0,
+            elevationOrigin = LosElevationOrigin.DEVICE_DEM,
+            elevationFallbackNote = note
         )
     }
 
@@ -182,6 +198,17 @@ class LosProfileService(
     }
 
     companion object {
+        /**
+         * Why the service did not supply the profile, in words the field UI shows.
+         * A refused connection and a 500 both land here, so name which one it was.
+         */
+        internal fun fallbackNoteFor(error: Exception): String = when (error) {
+            is IOException -> "service unreachable"
+            is LosElevationApiException ->
+                error.httpStatus?.let { "service error HTTP $it" } ?: "service error"
+            else -> "service error"
+        }
+
         fun defaultApiClient(): LosElevationApiClient? {
             val base = BuildConfig.LOS_ELEVATION_API_BASE_URL.trim()
             if (base.isEmpty()) return null

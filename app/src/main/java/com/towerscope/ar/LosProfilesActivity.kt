@@ -502,12 +502,13 @@ class LosProfilesActivity : AppCompatActivity() {
                     }
                     linkEstimateView.text = String.format(
                         Locale.US,
-                        "%.1f GHz · Tx %.0f · AP %.0f · CPE %.0f dBi%s",
+                        "%.1f GHz · Tx %.0f · AP %.0f · CPE %.0f dBi%s · %s",
                         freq,
                         state.txPowerDbm,
                         state.apAntennaGainDbi,
                         state.cpeAntennaGainDbi,
-                        pathNote
+                        pathNote,
+                        row.profile.elevationSourceLabel
                     )
                     chart.isVisible = true
                     chart.setProfile(row.profile, clutter, freq)

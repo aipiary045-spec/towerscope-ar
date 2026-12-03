@@ -7,6 +7,15 @@ import java.net.URL
 import java.util.Locale
 
 /**
+ * The elevation service answered, but with an error or an unusable payload.
+ * Distinct from an IO failure, where no answer arrived at all.
+ */
+class LosElevationApiException(
+    message: String,
+    val httpStatus: Int? = null
+) : Exception(message)
+
+/**
  * Client for the TowerScope elevation API (LiDAR + DEM). Always requests live data.
  */
 class LosElevationApiClient(
@@ -40,7 +49,7 @@ class LosElevationApiClient(
         bypassCache: Boolean = true
     ): ApiProfile = withContext(Dispatchers.IO) {
         val root = baseUrl.trim().trimEnd('/')
-        require(root.isNotEmpty()) { "Elevation API base URL is not configured" }
+        if (root.isEmpty()) throw LosElevationApiException("Elevation API base URL is not configured")
         val body = String.format(
             Locale.US,
             """{"observer":{"lat":%.8f,"lon":%.8f},"tower":{"lat":%.8f,"lon":%.8f},"sampleCount":%d,"bypassCache":%s}""",
@@ -67,7 +76,10 @@ class LosElevationApiClient(
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             if (code !in 200..299) {
-                error(extractDetail(text) ?: "Elevation API HTTP $code")
+                throw LosElevationApiException(
+                    extractDetail(text) ?: "Elevation API HTTP $code",
+                    httpStatus = code
+                )
             }
             parseProfile(text)
         } finally {
@@ -106,7 +118,9 @@ class LosElevationApiClient(
             )
         }
         samples.sortBy { it.index }
-        require(samples.size >= 2) { "Elevation API returned too few samples" }
+        if (samples.size < 2) {
+            throw LosElevationApiException("Elevation API returned too few samples")
+        }
         return ApiProfile(
             samples = samples,
             totalDistanceMeters = total,

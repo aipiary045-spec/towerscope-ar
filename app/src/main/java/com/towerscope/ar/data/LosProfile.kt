@@ -2,6 +2,7 @@ package com.towerscope.ar.data
 
 import com.towerscope.ar.util.Fresnel
 import com.towerscope.ar.util.GeoUtils
+import java.util.Locale
 import kotlin.math.max
 
 /**
@@ -43,8 +44,30 @@ data class LosProfile(
     val totalDistanceMeters: Double,
     val sampleCount: Int = samples.size,
     /** Fraction of samples that came from LiDAR (0–1). */
-    val lidarCoverageFraction: Double = 0.0
+    val lidarCoverageFraction: Double = 0.0,
+    /** Whether the elevation service was reached to build this profile. */
+    val elevationOrigin: LosElevationOrigin = LosElevationOrigin.DEVICE_DEM,
+    /** Why the service was skipped, when [elevationOrigin] is [LosElevationOrigin.DEVICE_DEM]. */
+    val elevationFallbackNote: String? = null
 ) {
+    /** One-line provenance label shared by every screen that shows a profile. */
+    val elevationSourceLabel: String
+        get() = when (elevationOrigin) {
+            LosElevationOrigin.LIDAR_SERVICE -> if (lidarCoverageFraction >= 0.9) {
+                "LiDAR · service"
+            } else {
+                String.format(
+                    Locale.US,
+                    "LiDAR+DEM %.0f%% · service",
+                    lidarCoverageFraction * 100.0
+                )
+            }
+            LosElevationOrigin.DEM_SERVICE -> "DEM · service"
+            LosElevationOrigin.DEVICE_DEM -> elevationFallbackNote
+                ?.let { "on-device DEM · $it" }
+                ?: "on-device DEM"
+        }
+
     fun losElevationAt(distanceMeters: Double): Double {
         if (totalDistanceMeters <= 0.0) return observerEyeElevationMeters
         val t = (distanceMeters / totalDistanceMeters).coerceIn(0.0, 1.0)
@@ -125,7 +148,9 @@ object LosProfileBuilder {
         samples: List<LosSample>,
         observerEyeElevationMeters: Double,
         towerTipElevationMeters: Double,
-        lidarCoverageFraction: Double = 0.0
+        lidarCoverageFraction: Double = 0.0,
+        elevationOrigin: LosElevationOrigin = LosElevationOrigin.DEVICE_DEM,
+        elevationFallbackNote: String? = null
     ): LosProfile {
         val total = samples.lastOrNull()?.distanceMeters ?: 0.0
         return LosProfile(
@@ -135,7 +160,9 @@ object LosProfileBuilder {
             observerEyeElevationMeters = observerEyeElevationMeters,
             towerTipElevationMeters = towerTipElevationMeters,
             totalDistanceMeters = total,
-            lidarCoverageFraction = lidarCoverageFraction
+            lidarCoverageFraction = lidarCoverageFraction,
+            elevationOrigin = elevationOrigin,
+            elevationFallbackNote = elevationFallbackNote
         )
     }
 

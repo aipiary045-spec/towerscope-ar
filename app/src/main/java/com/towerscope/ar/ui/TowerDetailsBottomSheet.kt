@@ -348,15 +348,7 @@ class TowerDetailsBottomSheet : BottomSheetDialogFragment() {
                     fresnelClearanceMeters = fresnel
                 )
                 val quality = LinkEstimate.signalQuality(dbm)
-                val sourceLabel = when {
-                    profile.lidarCoverageFraction >= 0.9 -> "LiDAR"
-                    profile.usesLidar -> String.format(
-                        Locale.US,
-                        "LiDAR+DEM · %.0f%%",
-                        profile.lidarCoverageFraction * 100.0
-                    )
-                    else -> "3DEP DEM"
-                }
+                val sourceLabel = profile.elevationSourceLabel
                 val pathNote = when {
                     obstruction >= 20.0 -> "path blocked"
                     obstruction >= 6.0 -> "Fresnel tight"
