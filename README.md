@@ -51,8 +51,7 @@ Older builds stay under dated `sideload-*` release tags if you need to roll back
 
 Installation LOS profiles prefer a small elevation API (USGS LiDAR first-return, 3DEP DEM fallback) and fall back to on-device 3DEP DEM if the API is unreachable.
 
-1. Deploy [`elevation-api/`](elevation-api/README.md)
-2. Add to `local.properties` (not committed):
+Builds call `https://towerscope-elevation.fly.dev` by default; deploy [`elevation-api/`](elevation-api/README.md) there and LiDAR starts working with no app change. Until it is deployed the request fails fast and LOS uses the on-device DEM. To point a build at a self-hosted instance, add to `local.properties` (not committed):
 
 ```
 LOS_ELEVATION_API_BASE_URL=https://your-elevation-host

@@ -12,8 +12,11 @@ val localProperties = Properties().apply {
         FileInputStream(file).use { load(it) }
     }
 }
+// Defaults to the Fly.io deployment described in elevation-api/; override in
+// local.properties to point a build at a self-hosted instance.
 val losElevationApiBaseUrl: String =
-    localProperties.getProperty("LOS_ELEVATION_API_BASE_URL") ?: ""
+    localProperties.getProperty("LOS_ELEVATION_API_BASE_URL")
+        ?: "https://towerscope-elevation.fly.dev"
 
 android {
     namespace = "com.towerscope.ar"

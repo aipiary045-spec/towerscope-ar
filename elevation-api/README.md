@@ -53,10 +53,10 @@ fly apps create towerscope-elevation   # once
 fly deploy
 ```
 
-Set the Android `LOS_ELEVATION_API_BASE_URL` in `local.properties` to the public HTTPS origin (no trailing slash), e.g.:
+The Android app already defaults `LOS_ELEVATION_API_BASE_URL` to `https://towerscope-elevation.fly.dev`, so deploying here is all that is needed. To point a build at another origin (no trailing slash), set it in `local.properties`:
 
 ```
-LOS_ELEVATION_API_BASE_URL=https://towerscope-elevation.fly.dev
+LOS_ELEVATION_API_BASE_URL=https://your-elevation-host
 ```
 
 ## Notes

@@ -11,7 +11,7 @@ import java.util.Locale
  */
 class LosElevationApiClient(
     private val baseUrl: String,
-    private val connectTimeoutMs: Int = 12_000,
+    private val connectTimeoutMs: Int = 4_000,
     private val readTimeoutMs: Int = 60_000
 ) {
 
